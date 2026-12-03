@@ -3,15 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Свой Чат (4)</title>
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Свой Чат</title>
+
+  <!-- Красивая SVG-иконка вкладки и приложения -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='55%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='32' fill='url(%23g)'/%3E%3Cpath d='M34 42c0-7.7 6.3-14 14-14h32c7.7 0 14 6.3 14 14v28c0 7.7-6.3 14-14 14H56l-16 14v-14h-2c-7.7 0-14-6.3-14-14V42z' fill='%23ffffff' fill-opacity='0.96'/%3E%3Crect x='45' y='45' width='24' height='18' rx='4' fill='%234f46e5'/%3E%3Cpath d='M72 50l10-6v20l-10-6V50z' fill='%234f46e5'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='55%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M34 42c0-7.7 6.3-14 14-14h32c7.7 0 14 6.3 14 14v28c0 7.7-6.3 14-14 14H56l-16 14v-14h-2c-7.7 0-14-6.3-14-14V42z' fill='%23ffffff'/%3E%3Crect x='45' y='45' width='24' height='18' rx='4' fill='%234f46e5'/%3E%3Cpath d='M72 50l10-6v20l-10-6V50z' fill='%234f46e5'/%3E%3C/svg%3E" />
+
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
+      --bg: #090e1a;
+      --panel: #11192c;
+      --panel-2: #1a253e;
+      --border: #253352;
       --accent: #3b82f6;
+      --accent-2: #6366f1;
       --accent-hover: #2563eb;
       --danger: #ef4444;
-      --success: #22c55e;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+      --success-hover: #059669;
+      --warning: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -20,71 +34,183 @@
 
     /* Экран входа */
     #login-screen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 100;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+      position: fixed; inset: 0; background: radial-gradient(circle at top, #16223d 0%, var(--bg) 65%);
+      z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .login-card {
-      background: var(--panel); padding: 28px; border-radius: 16px; width: 100%; max-width: 360px;
-      display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      background: var(--panel); padding: 30px 26px; border-radius: 22px; width: 100%; max-width: 370px;
+      display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--border);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.55);
     }
-    .login-card h2 { text-align: center; font-size: 20px; }
+    .app-logo-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .app-logo {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #10b981 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 24px rgba(99,102,241,0.35);
+    }
+    .login-card h2 { text-align: center; font-size: 21px; font-weight: 700; }
+    .login-sub { text-align: center; font-size: 13px; color: var(--muted); }
+    .field-label { font-size: 12px; color: var(--muted); margin-bottom: -8px; padding-left: 2px; }
     select, input, button {
-      padding: 12px 14px; border-radius: 10px; border: 1px solid #334155;
-      background: #0f172a; color: var(--text); font-size: 16px; outline: none;
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 15px; outline: none;
     }
-    button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    select:focus, input:focus { border-color: var(--accent); }
+    button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; transition: 0.15s; }
     button:hover { background: var(--accent-hover); }
-    button.danger { background: var(--danger); }
-    button.success { background: var(--success); color: #052e16; }
-    button.secondary { background: #334155; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.danger:hover { background: var(--danger-hover); }
+    button.success { background: var(--success); color: #03261b; }
+    button.success:hover { background: var(--success-hover); }
+    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    button.secondary:hover { background: #243354; }
 
     /* Шапка */
     header {
-      background: var(--panel); padding: 12px 16px; display: flex; align-items: center;
-      justify-content: space-between; border-bottom: 1px solid #334155; gap: 8px; flex-wrap: wrap;
+      background: var(--panel); padding: 10px 14px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--border); gap: 8px; flex-shrink: 0;
     }
-    .header-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .online-badge { font-size: 12px; color: var(--success); background: rgba(34,197,94,0.15); padding: 4px 8px; border-radius: 12px; }
-    .small-btn { padding: 7px 10px; font-size: 13px; border-radius: 8px; }
+    .brand-block { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mini-logo {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #10b981 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .me-info { display: flex; flex-direction: column; min-width: 0; }
+    .me-row { display: flex; align-items: center; gap: 6px; }
+    .me-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .me-sub { font-size: 11px; color: var(--success); font-weight: 600; }
+    .icon-btn {
+      padding: 6px 10px; font-size: 12px; border-radius: 9px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .icon-btn.notif-on {
+      background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); color: #6ee7b7;
+    }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-    /* Видео-сетка 2x2 */
+    /* Вкладки чатов */
+    #chat-tabs {
+      background: #0c1322; padding: 8px 12px; display: flex; gap: 8px; overflow-x: auto;
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    #chat-tabs::-webkit-scrollbar { height: 4px; }
+    #chat-tabs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .tab-btn {
+      padding: 7px 12px; border-radius: 12px; font-size: 13px; background: var(--panel);
+      color: var(--muted); border: 1px solid var(--border); white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+    }
+    .avatar-dot {
+      position: relative; width: 24px; height: 24px; border-radius: 8px;
+      background: rgba(255,255,255,0.1); display: inline-flex; align-items: center;
+      justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .status-led {
+      position: absolute; bottom: -2px; right: -2px; width: 8px; height: 8px;
+      border-radius: 50%; background: #475569; border: 1.5px solid var(--panel);
+    }
+    .status-led.online { background: var(--success); }
+    .unread-dot {
+      background: var(--danger); color: #fff; font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; display: none;
+    }
+    .unread-dot.show { display: inline-block; }
+
+    /* Панель текущего диалога */
+    #thread-bar {
+      background: var(--panel); padding: 9px 14px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--border); gap: 10px; flex-shrink: 0;
+    }
+    .thread-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .thread-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .thread-status { font-size: 12px; color: var(--muted); }
+    .thread-status.active-call { color: var(--success); font-weight: 600; }
+    #thread-call-btn {
+      padding: 8px 14px; font-size: 13px; border-radius: 10px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    /* Баннер входящего звонка */
+    #incoming-banner {
+      display: none; background: linear-gradient(90deg, rgba(16,185,129,0.22), rgba(59,130,246,0.22));
+      border-bottom: 1px solid rgba(16,185,129,0.5); padding: 10px 14px;
+      align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; flex-wrap: wrap;
+      animation: pulseBg 2s infinite;
+    }
+    @keyframes pulseBg {
+      0%, 100% { background-color: rgba(16,185,129,0.12); }
+      50% { background-color: rgba(16,185,129,0.26); }
+    }
+    #incoming-banner.show { display: flex; }
+    .incoming-text { font-size: 13px; font-weight: 700; }
+    .incoming-actions { display: flex; gap: 8px; }
+    .incoming-actions button { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+
+    /* Видео-секция */
     #video-section {
-      display: none; background: #020617; padding: 10px; flex-direction: column; gap: 10px;
-      border-bottom: 1px solid #334155; max-height: 55dvh;
+      display: none; background: #040711; padding: 12px; flex-direction: column; gap: 10px;
+      border-bottom: 1px solid var(--border); max-height: 54dvh; flex-shrink: 0;
     }
     #video-section.active { display: flex; }
+    .call-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted); padding: 0 2px;
+    }
+    .call-room-badge { font-weight: 700; color: var(--text); }
     .video-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: 1; min-height: 200px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: 1; min-height: 180px;
+    }
+    .video-grid.single {
+      grid-template-columns: 1fr; max-width: 680px; width: 100%; margin: 0 auto;
     }
     .video-box {
-      position: relative; background: #1e293b; border-radius: 12px; overflow: hidden;
+      position: relative; background: var(--panel); border-radius: 14px; overflow: hidden;
       display: flex; align-items: center; justify-content: center; aspect-ratio: 16/9;
+      border: 1px solid var(--border);
     }
     .video-box video { width: 100%; height: 100%; object-fit: cover; }
     .video-label {
-      position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.65);
-      padding: 3px 8px; border-radius: 6px; font-size: 12px;
+      position: absolute; bottom: 8px; left: 8px; background: rgba(2,6,23,0.78);
+      padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 500;
     }
-    .call-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .call-controls button { padding: 8px 14px; font-size: 14px; }
+    .call-controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .call-controls button { padding: 8px 13px; font-size: 13px; border-radius: 10px; }
 
-    /* Чат */
+    /* Лента сообщений */
     #chat-messages {
       flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
     }
     .msg {
-      max-width: 80%; padding: 10px 14px; border-radius: 14px; background: var(--panel);
-      align-self: flex-start; line-height: 1.4; word-wrap: break-word;
+      max-width: 78%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--panel);
+      border: 1px solid var(--border); align-self: flex-start; line-height: 1.45; word-wrap: break-word;
     }
-    .msg.mine { background: var(--accent); align-self: flex-end; }
-    .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .msg.mine .msg-meta { color: #dbeafe; text-align: right; }
+    .msg.mine {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent; align-self: flex-end; border-radius: 16px 16px 4px 16px;
+    }
+    .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    .msg.mine .msg-meta { color: #e0e7ff; text-align: right; }
+    .empty-chat {
+      margin: auto; color: var(--muted); font-size: 14px; text-align: center; padding: 24px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
 
-    /* Ввод сообщения */
+    /* Форма ввода */
     #chat-form {
-      background: var(--panel); padding: 10px 12px; display: flex; gap: 8px; border-top: 1px solid #334155;
+      background: var(--panel); padding: 10px 14px; display: flex; gap: 8px;
+      border-top: 1px solid var(--border); flex-shrink: 0;
     }
-    #msg-input { flex: 1; }
+    #msg-input { flex: 1; border-radius: 14px; }
+    #send-btn {
+      padding: 0 18px; font-size: 16px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
   </style>
 </head>
 <body>
@@ -92,35 +218,88 @@
   <!-- Экран входа -->
   <div id="login-screen">
     <div class="login-card">
-      <h2>Закрытый чат</h2>
+      <div class="app-logo-wrap">
+        <div class="app-logo">
+          <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+            <path d="M12 18C12 13.58 15.58 10 20 10H44C48.42 10 52 13.58 52 18V38C52 42.42 48.42 46 44 46H28L16 56V46H14C12.9 46 12 45.1 12 44V18Z" fill="white"/>
+            <rect x="20" y="21" width="16" height="12" rx="3" fill="#4F46E5"/>
+            <path d="M38 24.5L45 20.5V33.5L38 29.5V24.5Z" fill="#4F46E5"/>
+          </svg>
+        </div>
+        <h2>Свой Чат</h2>
+        <div class="login-sub">Приватный мессенджер и видеосвязь на 4 человек</div>
+      </div>
+
+      <div class="field-label">Твой слот</div>
       <select id="user-select">
         <option value="user1">Слот 1</option>
         <option value="user2">Слот 2</option>
         <option value="user3">Слот 3</option>
         <option value="user4">Слот 4</option>
       </select>
-      <input type="text" id="login-name-input" placeholder="Твоё имя (можно изменить позже)" maxlength="24" />
+
+      <div class="field-label">Как тебя подписать</div>
+      <input type="text" id="login-name-input" placeholder="Введи своё имя" maxlength="24" />
+
+      <div class="field-label">Код доступа</div>
       <input type="password" id="secret-input" placeholder="Секретный код" />
-      <button id="login-btn">Войти</button>
+
+      <button id="login-btn">Войти в чат</button>
       <div id="login-error" style="color: var(--danger); font-size: 13px; text-align: center;"></div>
     </div>
   </div>
 
   <!-- Шапка -->
   <header>
-    <div class="header-info">
-      <strong id="current-user-name">Чат</strong>
-      <button id="rename-btn" class="secondary small-btn" title="Изменить имя">✏️ Имя</button>
-      <span class="online-badge" id="online-count">Онлайн: 1/4</span>
+    <div class="brand-block">
+      <div class="mini-logo">
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+          <path d="M12 18C12 13.58 15.58 10 20 10H44C48.42 10 52 13.58 52 18V38C52 42.42 48.42 46 44 46H28L16 56V46H14C12.9 46 12 45.1 12 44V18Z" fill="white"/>
+          <rect x="20" y="21" width="16" height="12" rx="3" fill="#4F46E5"/>
+          <path d="M38 24.5L45 20.5V33.5L38 29.5V24.5Z" fill="#4F46E5"/>
+        </svg>
+      </div>
+      <div class="me-info">
+        <div class="me-row">
+          <strong class="me-name" id="current-user-name">Чат</strong>
+          <button type="button" id="rename-btn" class="secondary icon-btn" title="Изменить имя">✏️</button>
+        </div>
+        <span class="me-sub" id="online-count">Онлайн: 1 из 4</span>
+      </div>
     </div>
-    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-      <button id="join-call-btn" class="success small-btn">📹 Видеозвонок</button>
-      <button id="logout-btn" class="secondary small-btn">Выйти</button>
+    <div class="header-right">
+      <button type="button" id="notif-btn" class="secondary icon-btn" title="Включить всплывающие уведомления">🔔 Оповещения</button>
+      <button type="button" id="logout-btn" class="secondary icon-btn">Выйти</button>
     </div>
   </header>
 
-  <!-- Видеозвонок -->
+  <!-- Вкладки диалогов -->
+  <nav id="chat-tabs"></nav>
+
+  <!-- Баннер входящего звонка -->
+  <div id="incoming-banner">
+    <div class="incoming-text" id="incoming-text">Входящий видеозвонок...</div>
+    <div class="incoming-actions">
+      <button type="button" id="accept-call-btn" class="success">Ответить</button>
+      <button type="button" id="dismiss-call-btn" class="secondary">Скрыть</button>
+    </div>
+  </div>
+
+  <!-- Панель текущего чата -->
+  <div id="thread-bar">
+    <div class="thread-title-wrap">
+      <div class="thread-title" id="thread-title">Общий чат</div>
+      <div class="thread-status" id="thread-status">В звонке никого нет</div>
+    </div>
+    <button type="button" id="thread-call-btn" class="success">📹 Позвонить</button>
+  </div>
+
+  <!-- Активный видеозвонок -->
   <section id="video-section">
+    <div class="call-header">
+      <span>Звонок: <span class="call-room-badge" id="call-room-label">Общий чат</span></span>
+      <span id="call-participants-count">Участников: 1</span>
+    </div>
     <div class="video-grid" id="video-grid">
       <div class="video-box">
         <video id="local-video" autoplay muted playsinline></video>
@@ -128,10 +307,10 @@
       </div>
     </div>
     <div class="call-controls">
-      <button id="toggle-mic" class="secondary">🎤 Микрофон вкл</button>
-      <button id="toggle-cam" class="secondary">📷 Камера вкл</button>
-      <button id="share-screen" class="secondary">🖥️ Экран</button>
-      <button id="leave-call-btn" class="danger">Завершить</button>
+      <button type="button" id="toggle-mic" class="secondary">🎤 Микрофон</button>
+      <button type="button" id="toggle-cam" class="secondary">📷 Камера</button>
+      <button type="button" id="share-screen" class="secondary">🖥️ Экран</button>
+      <button type="button" id="leave-call-btn" class="danger">Завершить</button>
     </div>
   </section>
 
@@ -141,7 +320,7 @@
   <!-- Форма отправки -->
   <form id="chat-form">
     <input type="text" id="msg-input" placeholder="Написать сообщение..." autocomplete="off" />
-    <button type="submit">➤</button>
+    <button type="submit" id="send-btn">➤</button>
   </form>
 
   <!-- Firebase SDK (Compat) -->
@@ -151,6 +330,8 @@
   <script>
     // ================= НАСТРОЙКИ =================
     const SECRET_CODE = "7788";
+
+    const ALL_SLOTS = ["user1", "user2", "user3", "user4"];
 
     const DEFAULT_NAMES = {
       user1: "Участник 1",
@@ -180,15 +361,135 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
+    let roomRef = null;
     let currentUserId = null;
     let profiles = { ...DEFAULT_NAMES };
-    let renderedMessages = {};
+    let onlineMap = {};
+    let activeThread = "general";
+    let threadMessages = { general: {} };
+    let renderedElements = {};
+    let unreadCounts = {};
+
+    let callRoomsState = {};
+    let dismissedCallSignature = null;
+    let lastRingAt = 0;
+    let lastMsgBeepAt = 0;
+    let lastNotifiedCallSig = null;
+
     let localStream = null;
+    let screenStream = null;
     let peers = {};
     let isInCall = false;
+    let activeCallRoomKey = null;
+    let activeCallThreadId = null;
 
     const getName = (uid) => profiles[uid] || DEFAULT_NAMES[uid] || uid;
+    const getInitials = (name) => (name || "?").trim().slice(0, 2).toUpperCase();
+    const getDmKey = (a, b) => [a, b].sort().join("__");
+    const getDmThreadId = (peerId) => `dm:${peerId}`;
+    const getCallRoomKeyForThread = (threadId) => {
+      if (threadId === "general") return "call_general";
+      const peerId = threadId.replace("dm:", "");
+      return `call_dm_${getDmKey(currentUserId, peerId)}`;
+    };
+    const getThreadLabel = (threadId) => {
+      if (threadId === "general") return "Общий чат";
+      const peerId = threadId.replace("dm:", "");
+      return getName(peerId);
+    };
 
+    // Управление системными уведомлениями браузера
+    function updateNotifButtonUI() {
+      const btn = document.getElementById("notif-btn");
+      if (!("Notification" in window)) {
+        btn.style.display = "none";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        btn.textContent = "🔔 Вкл";
+        btn.classList.add("notif-on");
+      } else if (Notification.permission === "denied") {
+        btn.textContent = "🔕 Запрещены";
+        btn.classList.remove("notif-on");
+      } else {
+        btn.textContent = "🔔 Оповещения";
+        btn.classList.remove("notif-on");
+      }
+    }
+
+    document.getElementById("notif-btn").onclick = async () => {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "default") {
+        await Notification.requestPermission();
+        updateNotifButtonUI();
+        if (Notification.permission === "granted") {
+          sendBrowserNotification("Уведомления включены", "Теперь вы не пропустите сообщения и звонки", "notif-test");
+        }
+      } else if (Notification.permission === "denied") {
+        alert("Уведомления заблокированы в настройках браузера. Разреши их рядом с адресной строкой.");
+      } else {
+        sendBrowserNotification("Проверка оповещений", "Уведомления работают корректно", "notif-test");
+      }
+    };
+
+    function sendBrowserNotification(title, body, tag) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const n = new Notification(title, { body, tag, silent: false });
+        n.onclick = () => {
+          window.focus();
+          n.close();
+        };
+      } catch (e) {}
+    }
+
+    function updateDocumentTitle() {
+      const totalUnread = Object.values(unreadCounts).reduce((acc, n) => acc + (n || 0), 0);
+      document.title = totalUnread > 0 ? `(${totalUnread}) Свой Чат` : "Свой Чат";
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && activeThread) {
+        unreadCounts[activeThread] = 0;
+        renderTabs();
+        updateDocumentTitle();
+      }
+    });
+
+    function playTone(freq1, freq2, durationSec) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq1, ctx.currentTime);
+        if (freq2) osc.frequency.setValueAtTime(freq2, ctx.currentTime + durationSec * 0.45);
+        gain.gain.setValueAtTime(0.055, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + durationSec);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + durationSec + 0.02);
+      } catch (e) {}
+    }
+
+    function playIncomingCallRing() {
+      const now = Date.now();
+      if (now - lastRingAt < 5000) return;
+      lastRingAt = now;
+      playTone(660, 880, 0.36);
+    }
+
+    function playMessageDing() {
+      const now = Date.now();
+      if (now - lastMsgBeepAt < 1500) return;
+      lastMsgBeepAt = now;
+      playTone(580, 760, 0.18);
+    }
+
+    // Проверка сохранённого входа
     const savedUser = localStorage.getItem("chat_user");
     const savedCode = localStorage.getItem("chat_code");
     const savedName = localStorage.getItem("chat_name");
@@ -225,18 +526,261 @@
       location.reload();
     };
 
+    function renderTabs() {
+      const tabsEl = document.getElementById("chat-tabs");
+      if (!currentUserId) return;
+
+      const others = ALL_SLOTS.filter(id => id !== currentUserId);
+      const items = [
+        { id: "general", label: "Общий чат", badge: "👥", isOnline: Object.keys(onlineMap).length > 1 },
+        ...others.map(peerId => {
+          const name = getName(peerId);
+          return {
+            id: getDmThreadId(peerId),
+            label: name,
+            badge: getInitials(name),
+            isOnline: Boolean(onlineMap[peerId])
+          };
+        })
+      ];
+
+      tabsEl.innerHTML = items.map(item => {
+        const isActive = activeThread === item.id;
+        const count = (isActive && !document.hidden) ? 0 : (unreadCounts[item.id] || 0);
+        const roomKey = getCallRoomKeyForThread(item.id);
+        const callers = Object.keys(callRoomsState[roomKey] || {}).filter(id => id !== currentUserId);
+        const hasCall = callers.length > 0;
+        return `
+          <button type="button" class="tab-btn ${isActive ? "active" : ""}" data-thread="${item.id}">
+            <span class="avatar-dot">
+              ${escapeHtml(item.badge)}
+              <span class="status-led ${item.isOnline ? "online" : ""}"></span>
+            </span>
+            <span>${escapeHtml(item.label)}</span>
+            ${hasCall ? `<span title="Идёт звонок">📞</span>` : ""}
+            <span class="unread-dot ${count > 0 ? "show" : ""}">${count > 99 ? "99+" : count}</span>
+          </button>
+        `;
+      }).join("");
+
+      tabsEl.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.onclick = () => switchThread(btn.dataset.thread);
+      });
+      updateDocumentTitle();
+    }
+
+    function updateThreadBarAndIncoming() {
+      if (!currentUserId) return;
+
+      const isDm = activeThread.startsWith("dm:");
+      const peerId = isDm ? activeThread.replace("dm:", "") : null;
+      const currentRoomKey = getCallRoomKeyForThread(activeThread);
+      const participants = Object.keys(callRoomsState[currentRoomKey] || {});
+      const otherParticipants = participants.filter(id => id !== currentUserId);
+
+      document.getElementById("thread-title").textContent = getThreadLabel(activeThread);
+
+      const statusEl = document.getElementById("thread-status");
+      const callBtn = document.getElementById("thread-call-btn");
+
+      if (isInCall && activeCallRoomKey === currentRoomKey) {
+        statusEl.textContent = `Вы в видеозвонке (${participants.length})`;
+        statusEl.className = "thread-status active-call";
+        callBtn.textContent = "В звонке";
+        callBtn.className = "secondary";
+      } else if (otherParticipants.length > 0) {
+        const names = otherParticipants.map(id => getName(id)).join(", ");
+        statusEl.textContent = `Идёт звонок: ${names}`;
+        statusEl.className = "thread-status active-call";
+        callBtn.textContent = isDm ? "📞 Ответить" : "📞 Войти в звонок";
+        callBtn.className = "success";
+      } else {
+        if (isDm) {
+          const isPeerOnline = Boolean(onlineMap[peerId]);
+          statusEl.textContent = isPeerOnline ? "🟢 В сети" : "⚪ Не в сети";
+        } else {
+          const onlineCount = Object.keys(onlineMap).length;
+          statusEl.textContent = `Участников в сети: ${onlineCount} из 4`;
+        }
+        statusEl.className = "thread-status";
+        callBtn.textContent = isDm ? "📞 Видеозвонок" : "📹 Общий звонок";
+        callBtn.className = "success";
+      }
+
+      callBtn.onclick = () => {
+        if (isInCall && activeCallRoomKey === currentRoomKey) return;
+        joinCallRoom(currentRoomKey, activeThread);
+      };
+
+      const incomingBanner = document.getElementById("incoming-banner");
+      if (isInCall) {
+        incomingBanner.classList.remove("show");
+        return;
+      }
+
+      const candidateThreads = ["general", ...ALL_SLOTS.filter(id => id !== currentUserId).map(id => getDmThreadId(id))];
+      let foundIncoming = null;
+
+      for (const tId of candidateThreads) {
+        const rKey = getCallRoomKeyForThread(tId);
+        const callers = Object.keys(callRoomsState[rKey] || {}).filter(id => id !== currentUserId);
+        if (callers.length > 0) {
+          foundIncoming = { threadId: tId, roomKey: rKey, callers };
+          break;
+        }
+      }
+
+      if (!foundIncoming) {
+        dismissedCallSignature = null;
+        lastNotifiedCallSig = null;
+        incomingBanner.classList.remove("show");
+        return;
+      }
+
+      const sig = `${foundIncoming.roomKey}:${foundIncoming.callers.sort().join(",")}`;
+      const callerNames = foundIncoming.callers.map(id => getName(id)).join(", ");
+      const isPersonal = foundIncoming.threadId.startsWith("dm:");
+
+      if (lastNotifiedCallSig !== sig) {
+        lastNotifiedCallSig = sig;
+        sendBrowserNotification(
+          isPersonal ? `Входящий звонок от ${callerNames}` : "Групповой видеозвонок",
+          isPersonal ? "Нажми, чтобы ответить в личном чате" : `В звонке: ${callerNames}`,
+          sig
+        );
+      }
+
+      if (dismissedCallSignature === sig) {
+        incomingBanner.classList.remove("show");
+        return;
+      }
+
+      document.getElementById("incoming-text").textContent = isPersonal
+        ? `📞 Личный звонок от ${callerNames}`
+        : `📹 Общий звонок • ${callerNames}`;
+
+      incomingBanner.classList.add("show");
+      playIncomingCallRing();
+
+      document.getElementById("accept-call-btn").onclick = () => {
+        incomingBanner.classList.remove("show");
+        switchThread(foundIncoming.threadId);
+        joinCallRoom(foundIncoming.roomKey, foundIncoming.threadId);
+      };
+
+      document.getElementById("dismiss-call-btn").onclick = () => {
+        dismissedCallSignature = sig;
+        incomingBanner.classList.remove("show");
+      };
+    }
+
+    function switchThread(threadId) {
+      activeThread = threadId;
+      unreadCounts[threadId] = 0;
+
+      const input = document.getElementById("msg-input");
+      if (threadId === "general") {
+        input.placeholder = "Написать всем...";
+      } else {
+        const peerId = threadId.replace("dm:", "");
+        input.placeholder = `Личное сообщение для ${getName(peerId)}...`;
+      }
+
+      renderTabs();
+      updateThreadBarAndIncoming();
+      renderActiveMessages();
+    }
+
+    function renderActiveMessages() {
+      const box = document.getElementById("chat-messages");
+      box.innerHTML = "";
+      renderedElements = {};
+
+      const msgsMap = threadMessages[activeThread] || {};
+      const entries = Object.entries(msgsMap).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+
+      if (entries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-chat";
+        empty.innerHTML = activeThread === "general"
+          ? "<div>💬</div><div>В общем чате пока тихо. Напишите первым!</div>"
+          : "<div>🔒</div><div>Личный чат. Сообщения видны только вам двоим.</div>";
+        box.appendChild(empty);
+        return;
+      }
+
+      entries.forEach(([key, msg]) => {
+        appendMessageElement(box, key, msg);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendMessageElement(box, key, msg) {
+      if (!msg || renderedElements[key]) return;
+      const div = document.createElement("div");
+      const isMine = msg.uid === currentUserId;
+      div.className = "msg" + (isMine ? " mine" : "");
+      const time = new Date(msg.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      div.innerHTML = `
+        <div class="msg-meta">${isMine ? "Вы" : getName(msg.uid)} • ${time}</div>
+        <div>${escapeHtml(msg.text)}</div>
+      `;
+      box.appendChild(div);
+      renderedElements[key] = { element: div, msg };
+    }
+
+    function handleIncomingMessage(threadId, key, msg, isInitialBatch) {
+      if (!msg) return;
+      if (!threadMessages[threadId]) threadMessages[threadId] = {};
+      const isNew = !threadMessages[threadId][key];
+      threadMessages[threadId][key] = msg;
+
+      const isCurrentAndVisible = activeThread === threadId && !document.hidden;
+
+      if (activeThread === threadId) {
+        const box = document.getElementById("chat-messages");
+        const emptyEl = box.querySelector(".empty-chat");
+        if (emptyEl) emptyEl.remove();
+        appendMessageElement(box, key, msg);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      if (isNew && !isInitialBatch && msg.uid !== currentUserId) {
+        if (!isCurrentAndVisible) {
+          unreadCounts[threadId] = (unreadCounts[threadId] || 0) + 1;
+          renderTabs();
+          playMessageDing();
+          const sender = getName(msg.uid);
+          const title = threadId === "general" ? `${sender} (Общий чат)` : `${sender} (Лично)`;
+          sendBrowserNotification(title, msg.text, `msg-${threadId}`);
+        }
+      }
+    }
+
     function updateDisplayedNames() {
       if (!currentUserId) return;
       const myName = getName(currentUserId);
       document.getElementById("current-user-name").textContent = myName;
       document.getElementById("local-video-label").textContent = `${myName} (Вы)`;
 
+      if (activeThread.startsWith("dm:")) {
+        const peerId = activeThread.replace("dm:", "");
+        document.getElementById("msg-input").placeholder = `Личное сообщение для ${getName(peerId)}...`;
+      }
+
+      if (isInCall && activeCallThreadId) {
+        document.getElementById("call-room-label").textContent = getThreadLabel(activeCallThreadId);
+      }
+
+      renderTabs();
+      updateThreadBarAndIncoming();
+
       Object.keys(peers).forEach(peerId => {
         const label = document.querySelector(`#box-${peerId} .video-label`);
         if (label) label.textContent = getName(peerId);
       });
 
-      Object.values(renderedMessages).forEach(({ element, msg }) => {
+      Object.values(renderedElements).forEach(({ element, msg }) => {
         const isMine = msg.uid === currentUserId;
         const meta = element.querySelector(".msg-meta");
         if (meta) {
@@ -249,8 +793,9 @@
     function startApp(uid, initialCustomName) {
       currentUserId = uid;
       document.getElementById("login-screen").style.display = "none";
+      updateNotifButtonUI();
 
-      const roomRef = db.ref(`rooms/${SECRET_CODE}`);
+      roomRef = db.ref(`rooms/${SECRET_CODE}`);
       const profilesRef = roomRef.child("profiles");
 
       profilesRef.on("value", snap => {
@@ -279,13 +824,37 @@
       myPresenceRef.onDisconnect().remove();
 
       roomRef.child("online").on("value", snap => {
-        const count = snap.numChildren();
-        document.getElementById("online-count").textContent = `Онлайн: ${count}/4`;
+        onlineMap = snap.val() || {};
+        const count = Object.keys(onlineMap).length;
+        document.getElementById("online-count").textContent = `Онлайн: ${count} из 4`;
+        renderTabs();
+        updateThreadBarAndIncoming();
       });
 
-      const messagesRef = roomRef.child("messages");
-      messagesRef.limitToLast(100).on("child_added", snap => {
-        renderMessage(snap.key, snap.val());
+      const watchedRoomKeys = [
+        "call_general",
+        ...ALL_SLOTS.filter(id => id !== currentUserId).map(id => `call_dm_${getDmKey(currentUserId, id)}`)
+      ];
+      watchedRoomKeys.forEach(rKey => {
+        roomRef.child(`calls/${rKey}/participants`).on("value", snap => {
+          callRoomsState[rKey] = snap.val() || {};
+          renderTabs();
+          updateThreadBarAndIncoming();
+          if (isInCall && activeCallRoomKey === rKey) {
+            updateCallGridLayout();
+          }
+        });
+      });
+
+      switchThread("general");
+      subscribeThread(roomRef.child("messages"), "general");
+
+      const others = ALL_SLOTS.filter(id => id !== currentUserId);
+      others.forEach(peerId => {
+        const dmKey = getDmKey(currentUserId, peerId);
+        const threadId = getDmThreadId(peerId);
+        threadMessages[threadId] = {};
+        subscribeThread(roomRef.child(`dmMessages/${dmKey}`), threadId);
       });
 
       document.getElementById("chat-form").onsubmit = e => {
@@ -293,7 +862,12 @@
         const input = document.getElementById("msg-input");
         const text = input.value.trim();
         if (!text) return;
-        messagesRef.push({
+
+        const targetRef = activeThread === "general"
+          ? roomRef.child("messages")
+          : roomRef.child(`dmMessages/${getDmKey(currentUserId, activeThread.replace("dm:", ""))}`);
+
+        targetRef.push({
           uid: currentUserId,
           text,
           ts: Date.now()
@@ -301,41 +875,42 @@
         input.value = "";
       };
 
-      roomRef.child("callParticipants").on("value", snap => {
-        const participants = snap.val() || {};
-        const count = Object.keys(participants).length;
-        const joinBtn = document.getElementById("join-call-btn");
-        if (!isInCall) {
-          joinBtn.textContent = count > 0 ? `📞 Войти (${count})` : "📹 Видеозвонок";
-        }
-      });
-
-      document.getElementById("join-call-btn").onclick = () => joinCall(roomRef);
-      document.getElementById("leave-call-btn").onclick = () => leaveCall(roomRef);
+      document.getElementById("leave-call-btn").onclick = () => leaveCallRoom();
     }
 
-    function renderMessage(key, msg) {
-      if (!msg || renderedMessages[key]) return;
-      const box = document.getElementById("chat-messages");
-      const div = document.createElement("div");
-      const isMine = msg.uid === currentUserId;
-      div.className = "msg" + (isMine ? " mine" : "");
-      const time = new Date(msg.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      div.innerHTML = `
-        <div class="msg-meta">${isMine ? "Вы" : getName(msg.uid)} • ${time}</div>
-        <div>${escapeHtml(msg.text)}</div>
-      `;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-      renderedMessages[key] = { element: div, msg };
+    function subscribeThread(ref, threadId) {
+      let initialLoaded = false;
+      ref.limitToLast(100).once("value", snap => {
+        const val = snap.val() || {};
+        Object.entries(val).forEach(([key, msg]) => {
+          handleIncomingMessage(threadId, key, msg, true);
+        });
+        initialLoaded = true;
+      });
+
+      ref.limitToLast(100).on("child_added", snap => {
+        if (!initialLoaded) return;
+        handleIncomingMessage(threadId, snap.key, snap.val(), false);
+      });
     }
 
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    async function joinCall(roomRef) {
-      if (isInCall) return;
+    function updateCallGridLayout() {
+      const grid = document.getElementById("video-grid");
+      const boxesCount = grid.querySelectorAll(".video-box").length;
+      grid.classList.toggle("single", boxesCount <= 1);
+      document.getElementById("call-participants-count").textContent = `Участников: ${boxesCount}`;
+    }
+
+    async function joinCallRoom(callRoomKey, threadId) {
+      if (isInCall) {
+        if (activeCallRoomKey === callRoomKey) return;
+        leaveCallRoom();
+      }
+
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       } catch (err) {
@@ -344,13 +919,23 @@
       }
 
       isInCall = true;
-      document.getElementById("video-section").classList.add("active");
-      document.getElementById("join-call-btn").style.display = "none";
-      document.getElementById("local-video").srcObject = localStream;
-      updateDisplayedNames();
+      activeCallRoomKey = callRoomKey;
+      activeCallThreadId = threadId;
+      dismissedCallSignature = null;
 
-      const participantsRef = roomRef.child("callParticipants");
-      const signalsRef = roomRef.child("signals");
+      document.getElementById("incoming-banner").classList.remove("show");
+      document.getElementById("video-section").classList.add("active");
+      document.getElementById("call-room-label").textContent = getThreadLabel(threadId);
+      document.getElementById("local-video").srcObject = localStream;
+      document.getElementById("toggle-mic").textContent = "🎤 Микрофон";
+      document.getElementById("toggle-cam").textContent = "📷 Камера";
+      updateDisplayedNames();
+      updateCallGridLayout();
+      updateThreadBarAndIncoming();
+
+      const callBaseRef = roomRef.child(`calls/${callRoomKey}`);
+      const participantsRef = callBaseRef.child("participants");
+      const signalsRef = callBaseRef.child("signals");
       const myCallRef = participantsRef.child(currentUserId);
 
       await myCallRef.set(true);
@@ -359,6 +944,7 @@
 
       signalsRef.child(currentUserId).on("child_added", async snap => {
         const data = snap.val();
+        if (!data || !isInCall) return;
         const fromId = data.from;
         await snap.ref.remove();
 
@@ -377,7 +963,7 @@
 
       participantsRef.on("child_added", async snap => {
         const peerId = snap.key;
-        if (peerId === currentUserId || peers[peerId]) return;
+        if (!isInCall || peerId === currentUserId || peers[peerId]) return;
 
         if (currentUserId < peerId) {
           const pc = createPeerConnection(peerId, signalsRef);
@@ -395,23 +981,29 @@
         }
         const el = document.getElementById("box-" + peerId);
         if (el) el.remove();
+        updateCallGridLayout();
       });
 
       document.getElementById("toggle-mic").onclick = function() {
+        if (!localStream) return;
         const track = localStream.getAudioTracks()[0];
+        if (!track) return;
         track.enabled = !track.enabled;
-        this.textContent = track.enabled ? "🎤 Микрофон вкл" : "🔇 Микрофон выкл";
+        this.textContent = track.enabled ? "🎤 Микрофон" : "🔇 Выкл";
       };
 
       document.getElementById("toggle-cam").onclick = function() {
+        if (!localStream) return;
         const track = localStream.getVideoTracks()[0];
+        if (!track) return;
         track.enabled = !track.enabled;
-        this.textContent = track.enabled ? "📷 Камера вкл" : "🚫 Камера выкл";
+        this.textContent = track.enabled ? "📷 Камера" : "🚫 Выкл";
       };
 
       document.getElementById("share-screen").onclick = async function() {
+        if (!localStream) return;
         try {
-          const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+          screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
           const screenTrack = screenStream.getVideoTracks()[0];
           Object.values(peers).forEach(pc => {
             const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
@@ -422,9 +1014,10 @@
             const camTrack = localStream.getVideoTracks()[0];
             Object.values(peers).forEach(pc => {
               const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
-              if (sender) sender.replaceTrack(camTrack);
+              if (sender && camTrack) sender.replaceTrack(camTrack);
             });
             document.getElementById("local-video").srcObject = localStream;
+            screenStream = null;
           };
         } catch (e) {}
       };
@@ -434,7 +1027,10 @@
       const pc = new RTCPeerConnection(ICE_SERVERS);
       peers[peerId] = pc;
 
-      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      const activeVideoTrack = screenStream ? screenStream.getVideoTracks()[0] : localStream.getVideoTracks()[0];
+      const audioTrack = localStream.getAudioTracks()[0];
+      if (audioTrack) pc.addTrack(audioTrack, localStream);
+      if (activeVideoTrack) pc.addTrack(activeVideoTrack, screenStream || localStream);
 
       pc.onicecandidate = e => {
         if (e.candidate) {
@@ -452,27 +1048,41 @@
           document.getElementById("video-grid").appendChild(box);
         }
         box.querySelector("video").srcObject = e.streams[0];
+        updateCallGridLayout();
       };
 
       return pc;
     }
 
-    function leaveCall(roomRef) {
+    function leaveCallRoom() {
+      const prevRoomKey = activeCallRoomKey;
       isInCall = false;
+      activeCallRoomKey = null;
+      activeCallThreadId = null;
+
+      if (screenStream) {
+        screenStream.getTracks().forEach(t => t.stop());
+        screenStream = null;
+      }
       if (localStream) {
         localStream.getTracks().forEach(t => t.stop());
         localStream = null;
       }
       Object.values(peers).forEach(pc => pc.close());
       peers = {};
-      roomRef.child(`callParticipants/${currentUserId}`).remove();
-      roomRef.child(`signals/${currentUserId}`).remove();
-      roomRef.child("callParticipants").off();
-      roomRef.child(`signals/${currentUserId}`).off();
+
+      if (roomRef && prevRoomKey && currentUserId) {
+        const callBaseRef = roomRef.child(`calls/${prevRoomKey}`);
+        callBaseRef.child(`participants/${currentUserId}`).remove();
+        callBaseRef.child(`signals/${currentUserId}`).remove();
+        callBaseRef.child("participants").off();
+        callBaseRef.child(`signals/${currentUserId}`).off();
+      }
 
       document.querySelectorAll(".video-box:not(:first-child)").forEach(el => el.remove());
       document.getElementById("video-section").classList.remove("active");
-      document.getElementById("join-call-btn").style.display = "inline-block";
+      updateCallGridLayout();
+      updateThreadBarAndIncoming();
     }
   </script>
 </body>
