@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Свой Чат (4)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Экран входа */
+    #login-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      background: var(--panel); padding: 28px; border-radius: 16px; width: 100%; max-width: 360px;
+      display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .login-card h2 { text-align: center; font-size: 20px; }
+    select, input, button {
+      padding: 12px 14px; border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: var(--text); font-size: 16px; outline: none;
+    }
+    button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    button:hover { background: var(--accent-hover); }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); color: #052e16; }
+    button.secondary { background: #334155; }
+
+    /* Шапка */
+    header {
+      background: var(--panel); padding: 12px 16px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid #334155; gap: 8px; flex-wrap: wrap;
+    }
+    .header-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .online-badge { font-size: 12px; color: var(--success); background: rgba(34,197,94,0.15); padding: 4px 8px; border-radius: 12px; }
+    .small-btn { padding: 7px 10px; font-size: 13px; border-radius: 8px; }
+
+    /* Видео-сетка 2x2 */
+    #video-section {
+      display: none; background: #020617; padding: 10px; flex-direction: column; gap: 10px;
+      border-bottom: 1px solid #334155; max-height: 55dvh;
+    }
+    #video-section.active { display: flex; }
+    .video-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: 1; min-height: 200px;
+    }
+    .video-box {
+      position: relative; background: #1e293b; border-radius: 12px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; aspect-ratio: 16/9;
+    }
+    .video-box video { width: 100%; height: 100%; object-fit: cover; }
+    .video-label {
+      position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.65);
+      padding: 3px 8px; border-radius: 6px; font-size: 12px;
+    }
+    .call-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .call-controls button { padding: 8px 14px; font-size: 14px; }
+
+    /* Чат */
+    #chat-messages {
+      flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      max-width: 80%; padding: 10px 14px; border-radius: 14px; background: var(--panel);
+      align-self: flex-start; line-height: 1.4; word-wrap: break-word;
+    }
+    .msg.mine { background: var(--accent); align-self: flex-end; }
+    .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .msg.mine .msg-meta { color: #dbeafe; text-align: right; }
+
+    /* Ввод сообщения */
+    #chat-form {
+      background: var(--panel); padding: 10px 12px; display: flex; gap: 8px; border-top: 1px solid #334155;
+    }
+    #msg-input { flex: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Экран входа -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h2>Закрытый чат</h2>
+      <select id="user-select">
+        <option value="user1">Слот 1</option>
+        <option value="user2">Слот 2</option>
+        <option value="user3">Слот 3</option>
+        <option value="user4">Слот 4</option>
+      </select>
+      <input type="text" id="login-name-input" placeholder="Твоё имя (можно изменить позже)" maxlength="24" />
+      <input type="password" id="secret-input" placeholder="Секретный код" />
+      <button id="login-btn">Войти</button>
+      <div id="login-error" style="color: var(--danger); font-size: 13px; text-align: center;"></div>
+    </div>
+  </div>
+
+  <!-- Шапка -->
+  <header>
+    <div class="header-info">
+      <strong id="current-user-name">Чат</strong>
+      <button id="rename-btn" class="secondary small-btn" title="Изменить имя">✏️ Имя</button>
+      <span class="online-badge" id="online-count">Онлайн: 1/4</span>
+    </div>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+      <button id="join-call-btn" class="success small-btn">📹 Видеозвонок</button>
+      <button id="logout-btn" class="secondary small-btn">Выйти</button>
+    </div>
+  </header>
+
+  <!-- Видеозвонок -->
+  <section id="video-section">
+    <div class="video-grid" id="video-grid">
+      <div class="video-box">
+        <video id="local-video" autoplay muted playsinline></video>
+        <div class="video-label" id="local-video-label">Вы</div>
+      </div>
+    </div>
+    <div class="call-controls">
+      <button id="toggle-mic" class="secondary">🎤 Микрофон вкл</button>
+      <button id="toggle-cam" class="secondary">📷 Камера вкл</button>
+      <button id="share-screen" class="secondary">🖥️ Экран</button>
+      <button id="leave-call-btn" class="danger">Завершить</button>
+    </div>
+  </section>
+
+  <!-- Лента сообщений -->
+  <main id="chat-messages"></main>
+
+  <!-- Форма отправки -->
+  <form id="chat-form">
+    <input type="text" id="msg-input" placeholder="Написать сообщение..." autocomplete="off" />
+    <button type="submit">➤</button>
+  </form>
+
+  <!-- Firebase SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // ================= НАСТРОЙКИ =================
+    const SECRET_CODE = "7788";
+
+    const DEFAULT_NAMES = {
+      user1: "Участник 1",
+      user2: "Участник 2",
+      user3: "Участник 3",
+      user4: "Участник 4"
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyATxvbz4qyaqGxANQ2k0EREJ_pZuvaIXEs",
+      authDomain: "private-chat-4.firebaseapp.com",
+      databaseURL: "https://private-chat-4-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "private-chat-4",
+      storageBucket: "private-chat-4.firebasestorage.app",
+      messagingSenderId: "1025518429300",
+      appId: "1:1025518429300:web:fd18ab0af2e4b134389d21"
+    };
+
+    const ICE_SERVERS = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
+    // =============================================
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let currentUserId = null;
+    let profiles = { ...DEFAULT_NAMES };
+    let renderedMessages = {};
+    let localStream = null;
+    let peers = {};
+    let isInCall = false;
+
+    const getName = (uid) => profiles[uid] || DEFAULT_NAMES[uid] || uid;
+
+    const savedUser = localStorage.getItem("chat_user");
+    const savedCode = localStorage.getItem("chat_code");
+    const savedName = localStorage.getItem("chat_name");
+
+    if (savedUser && DEFAULT_NAMES[savedUser]) {
+      document.getElementById("user-select").value = savedUser;
+    }
+    if (savedName) {
+      document.getElementById("login-name-input").value = savedName;
+    }
+    if (savedUser && savedCode === SECRET_CODE && DEFAULT_NAMES[savedUser]) {
+      startApp(savedUser, savedName);
+    }
+
+    document.getElementById("login-btn").onclick = () => {
+      const uid = document.getElementById("user-select").value;
+      const code = document.getElementById("secret-input").value.trim();
+      const enteredName = document.getElementById("login-name-input").value.trim();
+
+      if (code !== SECRET_CODE) {
+        document.getElementById("login-error").textContent = "Неверный секретный код";
+        return;
+      }
+      localStorage.setItem("chat_user", uid);
+      localStorage.setItem("chat_code", code);
+      if (enteredName) {
+        localStorage.setItem("chat_name", enteredName);
+      }
+      startApp(uid, enteredName);
+    };
+
+    document.getElementById("logout-btn").onclick = () => {
+      localStorage.removeItem("chat_code");
+      location.reload();
+    };
+
+    function updateDisplayedNames() {
+      if (!currentUserId) return;
+      const myName = getName(currentUserId);
+      document.getElementById("current-user-name").textContent = myName;
+      document.getElementById("local-video-label").textContent = `${myName} (Вы)`;
+
+      Object.keys(peers).forEach(peerId => {
+        const label = document.querySelector(`#box-${peerId} .video-label`);
+        if (label) label.textContent = getName(peerId);
+      });
+
+      Object.values(renderedMessages).forEach(({ element, msg }) => {
+        const isMine = msg.uid === currentUserId;
+        const meta = element.querySelector(".msg-meta");
+        if (meta) {
+          const time = new Date(msg.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          meta.textContent = `${isMine ? "Вы" : getName(msg.uid)} • ${time}`;
+        }
+      });
+    }
+
+    function startApp(uid, initialCustomName) {
+      currentUserId = uid;
+      document.getElementById("login-screen").style.display = "none";
+
+      const roomRef = db.ref(`rooms/${SECRET_CODE}`);
+      const profilesRef = roomRef.child("profiles");
+
+      profilesRef.on("value", snap => {
+        const remoteProfiles = snap.val() || {};
+        profiles = { ...DEFAULT_NAMES, ...remoteProfiles };
+        if (initialCustomName && !remoteProfiles[uid]) {
+          profiles[uid] = initialCustomName;
+          profilesRef.child(uid).set(initialCustomName);
+        }
+        updateDisplayedNames();
+      });
+
+      document.getElementById("rename-btn").onclick = () => {
+        const newName = prompt("Введи новое имя:", getName(currentUserId));
+        if (newName === null) return;
+        const trimmed = newName.trim().slice(0, 24);
+        if (!trimmed) return;
+        localStorage.setItem("chat_name", trimmed);
+        profiles[currentUserId] = trimmed;
+        profilesRef.child(currentUserId).set(trimmed);
+        updateDisplayedNames();
+      };
+
+      const myPresenceRef = roomRef.child(`online/${uid}`);
+      myPresenceRef.set(true);
+      myPresenceRef.onDisconnect().remove();
+
+      roomRef.child("online").on("value", snap => {
+        const count = snap.numChildren();
+        document.getElementById("online-count").textContent = `Онлайн: ${count}/4`;
+      });
+
+      const messagesRef = roomRef.child("messages");
+      messagesRef.limitToLast(100).on("child_added", snap => {
+        renderMessage(snap.key, snap.val());
+      });
+
+      document.getElementById("chat-form").onsubmit = e => {
+        e.preventDefault();
+        const input = document.getElementById("msg-input");
+        const text = input.value.trim();
+        if (!text) return;
+        messagesRef.push({
+          uid: currentUserId,
+          text,
+          ts: Date.now()
+        });
+        input.value = "";
+      };
+
+      roomRef.child("callParticipants").on("value", snap => {
+        const participants = snap.val() || {};
+        const count = Object.keys(participants).length;
+        const joinBtn = document.getElementById("join-call-btn");
+        if (!isInCall) {
+          joinBtn.textContent = count > 0 ? `📞 Войти (${count})` : "📹 Видеозвонок";
+        }
+      });
+
+      document.getElementById("join-call-btn").onclick = () => joinCall(roomRef);
+      document.getElementById("leave-call-btn").onclick = () => leaveCall(roomRef);
+    }
+
+    function renderMessage(key, msg) {
+      if (!msg || renderedMessages[key]) return;
+      const box = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      const isMine = msg.uid === currentUserId;
+      div.className = "msg" + (isMine ? " mine" : "");
+      const time = new Date(msg.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      div.innerHTML = `
+        <div class="msg-meta">${isMine ? "Вы" : getName(msg.uid)} • ${time}</div>
+        <div>${escapeHtml(msg.text)}</div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      renderedMessages[key] = { element: div, msg };
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function joinCall(roomRef) {
+      if (isInCall) return;
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      } catch (err) {
+        alert("Не удалось получить доступ к камере или микрофону: " + err.message);
+        return;
+      }
+
+      isInCall = true;
+      document.getElementById("video-section").classList.add("active");
+      document.getElementById("join-call-btn").style.display = "none";
+      document.getElementById("local-video").srcObject = localStream;
+      updateDisplayedNames();
+
+      const participantsRef = roomRef.child("callParticipants");
+      const signalsRef = roomRef.child("signals");
+      const myCallRef = participantsRef.child(currentUserId);
+
+      await myCallRef.set(true);
+      myCallRef.onDisconnect().remove();
+      signalsRef.child(currentUserId).onDisconnect().remove();
+
+      signalsRef.child(currentUserId).on("child_added", async snap => {
+        const data = snap.val();
+        const fromId = data.from;
+        await snap.ref.remove();
+
+        if (data.type === "offer") {
+          const pc = createPeerConnection(fromId, signalsRef);
+          await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          signalsRef.child(fromId).push({ from: currentUserId, type: "answer", sdp: pc.localDescription.toJSON() });
+        } else if (data.type === "answer" && peers[fromId]) {
+          await peers[fromId].setRemoteDescription(new RTCSessionDescription(data.sdp));
+        } else if (data.type === "ice" && peers[fromId]) {
+          await peers[fromId].addIceCandidate(new RTCIceCandidate(data.candidate));
+        }
+      });
+
+      participantsRef.on("child_added", async snap => {
+        const peerId = snap.key;
+        if (peerId === currentUserId || peers[peerId]) return;
+
+        if (currentUserId < peerId) {
+          const pc = createPeerConnection(peerId, signalsRef);
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          signalsRef.child(peerId).push({ from: currentUserId, type: "offer", sdp: pc.localDescription.toJSON() });
+        }
+      });
+
+      participantsRef.on("child_removed", snap => {
+        const peerId = snap.key;
+        if (peers[peerId]) {
+          peers[peerId].close();
+          delete peers[peerId];
+        }
+        const el = document.getElementById("box-" + peerId);
+        if (el) el.remove();
+      });
+
+      document.getElementById("toggle-mic").onclick = function() {
+        const track = localStream.getAudioTracks()[0];
+        track.enabled = !track.enabled;
+        this.textContent = track.enabled ? "🎤 Микрофон вкл" : "🔇 Микрофон выкл";
+      };
+
+      document.getElementById("toggle-cam").onclick = function() {
+        const track = localStream.getVideoTracks()[0];
+        track.enabled = !track.enabled;
+        this.textContent = track.enabled ? "📷 Камера вкл" : "🚫 Камера выкл";
+      };
+
+      document.getElementById("share-screen").onclick = async function() {
+        try {
+          const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+          const screenTrack = screenStream.getVideoTracks()[0];
+          Object.values(peers).forEach(pc => {
+            const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
+            if (sender) sender.replaceTrack(screenTrack);
+          });
+          document.getElementById("local-video").srcObject = screenStream;
+          screenTrack.onended = () => {
+            const camTrack = localStream.getVideoTracks()[0];
+            Object.values(peers).forEach(pc => {
+              const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
+              if (sender) sender.replaceTrack(camTrack);
+            });
+            document.getElementById("local-video").srcObject = localStream;
+          };
+        } catch (e) {}
+      };
+    }
+
+    function createPeerConnection(peerId, signalsRef) {
+      const pc = new RTCPeerConnection(ICE_SERVERS);
+      peers[peerId] = pc;
+
+      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+      pc.onicecandidate = e => {
+        if (e.candidate) {
+          signalsRef.child(peerId).push({ from: currentUserId, type: "ice", candidate: e.candidate.toJSON() });
+        }
+      };
+
+      pc.ontrack = e => {
+        let box = document.getElementById("box-" + peerId);
+        if (!box) {
+          box = document.createElement("div");
+          box.className = "video-box";
+          box.id = "box-" + peerId;
+          box.innerHTML = `<video autoplay playsinline></video><div class="video-label">${getName(peerId)}</div>`;
+          document.getElementById("video-grid").appendChild(box);
+        }
+        box.querySelector("video").srcObject = e.streams[0];
+      };
+
+      return pc;
+    }
+
+    function leaveCall(roomRef) {
+      isInCall = false;
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      Object.values(peers).forEach(pc => pc.close());
+      peers = {};
+      roomRef.child(`callParticipants/${currentUserId}`).remove();
+      roomRef.child(`signals/${currentUserId}`).remove();
+      roomRef.child("callParticipants").off();
+      roomRef.child(`signals/${currentUserId}`).off();
+
+      document.querySelectorAll(".video-box:not(:first-child)").forEach(el => el.remove());
+      document.getElementById("video-section").classList.remove("active");
+      document.getElementById("join-call-btn").style.display = "inline-block";
+    }
+  </script>
+</body>
+</html>
