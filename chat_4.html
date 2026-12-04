@@ -25,7 +25,6 @@
       --danger-hover: #dc2626;
       --success: #10b981;
       --success-hover: #059669;
-      --warning: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -196,20 +195,59 @@
     }
     .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
     .msg.mine .msg-meta { color: #e0e7ff; text-align: right; }
+    .msg-photo {
+      display: block; max-width: 100%; max-height: 300px; width: auto; height: auto;
+      border-radius: 10px; cursor: pointer; margin-top: 2px; object-fit: contain;
+      background: rgba(2,6,23,0.35);
+    }
+    .msg-caption { margin-top: 6px; font-size: 14px; }
     .empty-chat {
       margin: auto; color: var(--muted); font-size: 14px; text-align: center; padding: 24px;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
 
+    /* Превью выбранного фото перед отправкой */
+    #photo-preview-bar {
+      display: none; background: var(--panel); padding: 8px 14px; border-top: 1px solid var(--border);
+      align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    #photo-preview-bar.show { display: flex; }
+    .photo-preview-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    #photo-preview-thumb {
+      width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .photo-preview-name {
+      font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
     /* Форма ввода */
     #chat-form {
       background: var(--panel); padding: 10px 14px; display: flex; gap: 8px;
-      border-top: 1px solid var(--border); flex-shrink: 0;
+      border-top: 1px solid var(--border); flex-shrink: 0; align-items: center;
     }
-    #msg-input { flex: 1; border-radius: 14px; }
+    #photo-btn {
+      padding: 0 13px; height: 44px; font-size: 17px; border-radius: 14px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #msg-input { flex: 1; border-radius: 14px; min-width: 0; }
     #send-btn {
-      padding: 0 18px; font-size: 16px; border-radius: 14px;
+      padding: 0 18px; height: 44px; font-size: 16px; border-radius: 14px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    /* Полноэкранный просмотр фото */
+    #lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92);
+      z-index: 300; align-items: center; justify-content: center; padding: 20px;
+    }
+    #lightbox.show { display: flex; }
+    #lightbox img {
+      max-width: 100%; max-height: 90dvh; border-radius: 12px; object-fit: contain;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    #lightbox-close {
+      position: fixed; top: 16px; right: 16px; padding: 8px 14px; font-size: 14px;
+      border-radius: 10px;
     }
   </style>
 </head>
@@ -317,11 +355,28 @@
   <!-- Лента сообщений -->
   <main id="chat-messages"></main>
 
+  <!-- Панель предпросмотра выбранного фото -->
+  <div id="photo-preview-bar">
+    <div class="photo-preview-left">
+      <img id="photo-preview-thumb" alt="Превью" />
+      <span class="photo-preview-name" id="photo-preview-name">Фото готово к отправке</span>
+    </div>
+    <button type="button" id="cancel-photo-btn" class="secondary icon-btn">✕ Убрать</button>
+  </div>
+
   <!-- Форма отправки -->
   <form id="chat-form">
+    <input type="file" id="photo-input" accept="image/*" style="display: none;" />
+    <button type="button" id="photo-btn" class="secondary" title="Прикрепить фотографию">📷</button>
     <input type="text" id="msg-input" placeholder="Написать сообщение..." autocomplete="off" />
     <button type="submit" id="send-btn">➤</button>
   </form>
+
+  <!-- Полноэкранный просмотр фото -->
+  <div id="lightbox">
+    <button type="button" id="lightbox-close" class="secondary">✕ Закрыть</button>
+    <img id="lightbox-img" alt="Фото" />
+  </div>
 
   <!-- Firebase SDK (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -370,6 +425,8 @@
     let renderedElements = {};
     let unreadCounts = {};
 
+    let pendingPhotoDataUrl = null;
+
     let callRoomsState = {};
     let dismissedCallSignature = null;
     let lastRingAt = 0;
@@ -398,6 +455,89 @@
       return getName(peerId);
     };
 
+    // Лайтбокс для просмотра фото
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    function openLightbox(src) {
+      lightboxImg.src = src;
+      lightbox.classList.add("show");
+    }
+    function closeLightbox() {
+      lightbox.classList.remove("show");
+      lightboxImg.src = "";
+    }
+    document.getElementById("lightbox-close").onclick = closeLightbox;
+    lightbox.onclick = (e) => { if (e.target === lightbox) closeLightbox(); };
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+
+    // Сжатие выбранного изображения в DataURL (JPEG)
+    function compressImageFile(file, maxSide = 1280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Не удалось прочитать файл"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Файл не является изображением"));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width >= height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const photoInput = document.getElementById("photo-input");
+    const photoPreviewBar = document.getElementById("photo-preview-bar");
+    const photoPreviewThumb = document.getElementById("photo-preview-thumb");
+    const photoPreviewName = document.getElementById("photo-preview-name");
+
+    function clearPendingPhoto() {
+      pendingPhotoDataUrl = null;
+      photoInput.value = "";
+      photoPreviewThumb.src = "";
+      photoPreviewBar.classList.remove("show");
+    }
+
+    document.getElementById("photo-btn").onclick = () => photoInput.click();
+    document.getElementById("cancel-photo-btn").onclick = clearPendingPhoto;
+
+    photoInput.onchange = async () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        if (compressed.length > 2500000) {
+          alert("Фотография слишком большая даже после сжатия. Выбери кадр поменьше.");
+          clearPendingPhoto();
+          return;
+        }
+        pendingPhotoDataUrl = compressed;
+        photoPreviewThumb.src = compressed;
+        photoPreviewName.textContent = file.name || "Фотография";
+        photoPreviewBar.classList.add("show");
+      } catch (err) {
+        alert(err.message || "Ошибка при обработке фото");
+        clearPendingPhoto();
+      }
+    };
+
     // Управление системными уведомлениями браузера
     function updateNotifButtonUI() {
       const btn = document.getElementById("notif-btn");
@@ -423,7 +563,7 @@
         await Notification.requestPermission();
         updateNotifButtonUI();
         if (Notification.permission === "granted") {
-          sendBrowserNotification("Уведомления включены", "Теперь вы не пропустите сообщения и звонки", "notif-test");
+          sendBrowserNotification("Уведомления включены", "Теперь вы не пропустите сообщения, фото и звонки", "notif-test");
         }
       } else if (Notification.permission === "denied") {
         alert("Уведомления заблокированы в настройках браузера. Разреши их рядом с адресной строкой.");
@@ -704,7 +844,7 @@
         empty.className = "empty-chat";
         empty.innerHTML = activeThread === "general"
           ? "<div>💬</div><div>В общем чате пока тихо. Напишите первым!</div>"
-          : "<div>🔒</div><div>Личный чат. Сообщения видны только вам двоим.</div>";
+          : "<div>🔒</div><div>Личный чат. Сообщения и фото видны только вам двоим.</div>";
         box.appendChild(empty);
         return;
       }
@@ -715,16 +855,39 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    function isSafeImageSrc(src) {
+      return typeof src === "string" && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(src);
+    }
+
     function appendMessageElement(box, key, msg) {
       if (!msg || renderedElements[key]) return;
       const div = document.createElement("div");
       const isMine = msg.uid === currentUserId;
       div.className = "msg" + (isMine ? " mine" : "");
       const time = new Date(msg.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      div.innerHTML = `
-        <div class="msg-meta">${isMine ? "Вы" : getName(msg.uid)} • ${time}</div>
-        <div>${escapeHtml(msg.text)}</div>
-      `;
+
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "msg-meta";
+      metaDiv.textContent = `${isMine ? "Вы" : getName(msg.uid)} • ${time}`;
+      div.appendChild(metaDiv);
+
+      if (isSafeImageSrc(msg.photo)) {
+        const img = document.createElement("img");
+        img.className = "msg-photo";
+        img.src = msg.photo;
+        img.alt = "Фотография";
+        img.loading = "lazy";
+        img.onclick = () => openLightbox(msg.photo);
+        div.appendChild(img);
+      }
+
+      if (msg.text) {
+        const textDiv = document.createElement("div");
+        textDiv.className = isSafeImageSrc(msg.photo) ? "msg-caption" : "";
+        textDiv.textContent = msg.text;
+        div.appendChild(textDiv);
+      }
+
       box.appendChild(div);
       renderedElements[key] = { element: div, msg };
     }
@@ -752,7 +915,8 @@
           playMessageDing();
           const sender = getName(msg.uid);
           const title = threadId === "general" ? `${sender} (Общий чат)` : `${sender} (Лично)`;
-          sendBrowserNotification(title, msg.text, `msg-${threadId}`);
+          const previewBody = msg.text ? msg.text : "📷 Отправил фотографию";
+          sendBrowserNotification(title, previewBody, `msg-${threadId}`);
         }
       }
     }
@@ -861,18 +1025,24 @@
         e.preventDefault();
         const input = document.getElementById("msg-input");
         const text = input.value.trim();
-        if (!text) return;
+        if (!text && !pendingPhotoDataUrl) return;
 
         const targetRef = activeThread === "general"
           ? roomRef.child("messages")
           : roomRef.child(`dmMessages/${getDmKey(currentUserId, activeThread.replace("dm:", ""))}`);
 
-        targetRef.push({
+        const payload = {
           uid: currentUserId,
-          text,
+          text: text || "",
           ts: Date.now()
-        });
+        };
+        if (pendingPhotoDataUrl) {
+          payload.photo = pendingPhotoDataUrl;
+        }
+
+        targetRef.push(payload);
         input.value = "";
+        clearPendingPhoto();
       };
 
       document.getElementById("leave-call-btn").onclick = () => leaveCallRoom();
@@ -880,7 +1050,7 @@
 
     function subscribeThread(ref, threadId) {
       let initialLoaded = false;
-      ref.limitToLast(100).once("value", snap => {
+      ref.limitToLast(60).once("value", snap => {
         const val = snap.val() || {};
         Object.entries(val).forEach(([key, msg]) => {
           handleIncomingMessage(threadId, key, msg, true);
@@ -888,14 +1058,14 @@
         initialLoaded = true;
       });
 
-      ref.limitToLast(100).on("child_added", snap => {
+      ref.limitToLast(60).on("child_added", snap => {
         if (!initialLoaded) return;
         handleIncomingMessage(threadId, snap.key, snap.val(), false);
       });
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
     function updateCallGridLayout() {
