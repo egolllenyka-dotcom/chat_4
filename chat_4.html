@@ -33,7 +33,7 @@
     /* Экран входа */
     #login-screen {
       position: fixed; inset: 0; background: radial-gradient(circle at top, #16223d 0%, var(--bg) 65%);
-      z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px;
+      z-index: 300; display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .login-card {
       background: var(--panel); padding: 30px 26px; border-radius: 22px; width: 100%; max-width: 370px;
@@ -50,11 +50,11 @@
     .login-card h2 { text-align: center; font-size: 21px; font-weight: 700; }
     .login-sub { text-align: center; font-size: 13px; color: var(--muted); }
     .field-label { font-size: 12px; color: var(--muted); margin-bottom: -8px; padding-left: 2px; }
-    select, input, button {
+    select, input, textarea, button {
       padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--bg); color: var(--text); font-size: 15px; outline: none;
     }
-    select:focus, input:focus { border-color: var(--accent); }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
     button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; transition: 0.15s; }
     button:hover { background: var(--accent-hover); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -72,46 +72,69 @@
 
     /* Шапка */
     header {
-      background: var(--panel); padding: 10px 14px; display: flex; align-items: center;
+      background: var(--panel); padding: 10px 12px; display: flex; align-items: center;
       justify-content: space-between; border-bottom: 1px solid var(--border); gap: 8px; flex-shrink: 0;
     }
-    .brand-block { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-block { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .mini-logo {
-      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
       background: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #10b981 100%);
       display: flex; align-items: center; justify-content: center;
     }
     .me-info { display: flex; flex-direction: column; min-width: 0; }
     .me-row { display: flex; align-items: center; gap: 6px; }
-    .me-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .me-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .me-sub { font-size: 11px; color: var(--success); font-weight: 600; }
     .icon-btn {
-      padding: 6px 10px; font-size: 12px; border-radius: 9px; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 9px; font-size: 12px; border-radius: 9px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px; position: relative;
     }
     .icon-btn.notif-on {
       background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); color: #6ee7b7;
     }
-    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .stories-badge-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: none;
+    }
+    .stories-badge-dot.show { display: inline-block; }
 
-    /* Вкладки чатов */
-    #chat-tabs {
-      background: #0c1322; padding: 8px 12px; display: flex; gap: 8px; overflow-x: auto;
-      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    /* Рабочая область: левая колонка собеседников + правая часть с чатом */
+    #workspace {
+      flex: 1; display: flex; min-height: 0; position: relative; overflow: hidden;
     }
-    #chat-tabs::-webkit-scrollbar { height: 4px; }
-    #chat-tabs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-    .tab-btn {
-      padding: 7px 12px; border-radius: 12px; font-size: 13px; background: var(--panel);
-      color: var(--muted); border: 1px solid var(--border); white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 8px;
+
+    /* Левая панель переключения собеседников */
+    #sidebar {
+      width: 225px; background: #0c1322; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.2s ease, transform 0.2s ease;
+      z-index: 40;
     }
-    .tab-btn.active {
+    #sidebar.collapsed {
+      width: 0; border-right: none; overflow: hidden;
+    }
+    .sidebar-top {
+      padding: 10px 10px 8px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); gap: 6px;
+    }
+    .sidebar-heading { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    #sidebar-list {
+      flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .peer-item {
+      width: 100%; padding: 9px 10px; border-radius: 12px; font-size: 13px;
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+    }
+    .peer-item.active {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+      color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(59,130,246,0.28);
     }
+    .peer-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .peer-label-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .peer-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .peer-sub { font-size: 10px; opacity: 0.8; }
     .avatar-dot {
-      position: relative; width: 24px; height: 24px; border-radius: 8px;
+      position: relative; width: 28px; height: 28px; border-radius: 9px;
       background: rgba(255,255,255,0.1); display: inline-flex; align-items: center;
       justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
     }
@@ -122,22 +145,42 @@
     .status-led.online { background: var(--success); }
     .unread-dot {
       background: var(--danger); color: #fff; font-size: 11px; font-weight: 700;
-      padding: 1px 6px; border-radius: 999px; display: none;
+      padding: 1px 6px; border-radius: 999px; display: none; flex-shrink: 0;
     }
     .unread-dot.show { display: inline-block; }
 
+    /* На мобильных экранах левая панель выезжает поверх и легко скрывается */
+    @media (max-width: 640px) {
+      #sidebar {
+        position: fixed; top: 53px; bottom: 0; left: 0; width: 235px;
+        box-shadow: 12px 0 30px rgba(0,0,0,0.6);
+      }
+      #sidebar.collapsed {
+        transform: translateX(-100%); width: 235px;
+      }
+    }
+
+    /* Правая колонка чата */
+    #main-pane {
+      flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    }
+
     /* Панель текущего диалога */
     #thread-bar {
-      background: var(--panel); padding: 9px 14px; display: flex; align-items: center;
-      justify-content: space-between; border-bottom: 1px solid var(--border); gap: 10px; flex-shrink: 0;
+      background: var(--panel); padding: 8px 12px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--border); gap: 8px; flex-shrink: 0;
     }
-    .thread-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .thread-left-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #toggle-sidebar-btn {
+      padding: 7px 10px; font-size: 12px; border-radius: 9px; flex-shrink: 0;
+    }
+    .thread-title-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .thread-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .thread-status { font-size: 12px; color: var(--muted); }
+    .thread-status { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .thread-status.active-call { color: var(--success); font-weight: 600; }
     #thread-call-btn {
-      padding: 8px 14px; font-size: 13px; border-radius: 10px; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; font-size: 12px; border-radius: 10px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
     }
 
     /* Баннер входящего звонка */
@@ -156,10 +199,10 @@
     .incoming-actions { display: flex; gap: 8px; }
     .incoming-actions button { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
 
-    /* Видео-секция */
+    /* Видео-секция звонка */
     #video-section {
       display: none; background: #040711; padding: 12px; flex-direction: column; gap: 10px;
-      border-bottom: 1px solid var(--border); max-height: 54dvh; flex-shrink: 0;
+      border-bottom: 1px solid var(--border); max-height: 52dvh; flex-shrink: 0;
     }
     #video-section.active { display: flex; }
     .call-header {
@@ -168,7 +211,7 @@
     }
     .call-room-badge { font-weight: 700; color: var(--text); }
     .video-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: 1; min-height: 180px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: 1; min-height: 170px;
     }
     .video-grid.single {
       grid-template-columns: 1fr; max-width: 680px; width: 100%; margin: 0 auto;
@@ -188,10 +231,10 @@
 
     /* Лента сообщений */
     #chat-messages {
-      flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
     .msg {
-      max-width: 80%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--panel);
+      max-width: 82%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--panel);
       border: 1px solid var(--border); align-self: flex-start; line-height: 1.45; word-wrap: break-word;
     }
     .msg.mine {
@@ -209,8 +252,13 @@
       display: block; max-width: 100%; max-height: 300px; width: auto; height: auto;
       border-radius: 10px; margin-top: 2px; background: #020617;
     }
+    .msg-circle {
+      display: block; width: 205px; height: 205px; border-radius: 50%;
+      object-fit: cover; margin-top: 4px; background: #020617;
+      border: 3px solid rgba(255,255,255,0.28); cursor: pointer;
+    }
     .msg-audio {
-      display: block; width: 230px; max-width: 100%; height: 36px; margin-top: 2px;
+      display: block; width: 220px; max-width: 100%; height: 36px; margin-top: 2px;
     }
     .msg-caption { margin-top: 6px; font-size: 14px; }
     .empty-chat {
@@ -218,7 +266,95 @@
       display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
 
-    /* Панель предпросмотра вложения или записи голоса */
+    /* Окошко записи видео-кружочка */
+    #circle-recorder-modal {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.88);
+      z-index: 260; align-items: center; justify-content: center; padding: 20px;
+    }
+    #circle-recorder-modal.show { display: flex; }
+    .circle-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
+      padding: 22px; width: 100%; max-width: 340px; display: flex; flex-direction: column;
+      align-items: center; gap: 14px; box-shadow: 0 24px 50px rgba(0,0,0,0.6);
+    }
+    .circle-preview-wrap {
+      width: 220px; height: 220px; border-radius: 50%; overflow: hidden;
+      border: 3px solid var(--danger); background: #020617; position: relative;
+    }
+    .circle-preview-wrap video {
+      width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);
+    }
+    .circle-timer { font-size: 14px; font-weight: 700; color: #fca5a5; }
+    .circle-actions { display: flex; gap: 10px; width: 100%; justify-content: center; }
+
+    /* Модалка историй (просмотр и публикация) */
+    #stories-modal {
+      display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.92);
+      z-index: 270; align-items: center; justify-content: center; padding: 16px;
+    }
+    #stories-modal.show { display: flex; }
+    .stories-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
+      width: 100%; max-width: 420px; max-height: 90dvh; display: flex; flex-direction: column;
+      overflow: hidden; box-shadow: 0 24px 54px rgba(0,0,0,0.65);
+    }
+    .stories-top {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .stories-authors {
+      padding: 8px 12px; display: flex; gap: 8px; overflow-x: auto;
+      border-bottom: 1px solid var(--border); background: #0c1322; flex-shrink: 0;
+    }
+    .story-author-chip {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; white-space: nowrap;
+      background: var(--panel-2); color: var(--muted); border: 2px solid transparent;
+    }
+    .story-author-chip.has-story { border-color: var(--success); color: var(--text); }
+    .story-author-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .story-viewer {
+      flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .story-progress-bars { display: flex; gap: 4px; }
+    .story-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--panel-2); overflow: hidden; }
+    .story-bar-fill { height: 100%; width: 0%; background: var(--success); transition: width 0.2s linear; }
+    .story-stage {
+      flex: 1; min-height: 240px; border-radius: 16px; background: #060b16;
+      border: 1px solid var(--border); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 14px; gap: 10px; text-align: center;
+    }
+    .story-stage img {
+      max-width: 100%; max-height: 300px; border-radius: 12px; object-fit: contain;
+    }
+    .story-text-card {
+      font-size: 18px; font-weight: 600; line-height: 1.45;
+      background: linear-gradient(135deg, rgba(59,130,246,0.22), rgba(99,102,241,0.22));
+      padding: 20px; border-radius: 16px; border: 1px solid var(--border); width: 100%;
+    }
+    .story-caption { font-size: 14px; color: var(--text); }
+    .story-time { font-size: 11px; color: var(--muted); }
+    .story-create-box {
+      padding: 12px 14px; border-top: 1px solid var(--border); background: #0c1322;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .story-create-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .story-create-row input[type="text"] { flex: 1; min-width: 150px; padding: 9px 12px; font-size: 13px; }
+
+    /* Выпадающее меню плюсика (Фото / Видео) */
+    #plus-menu {
+      display: none; position: fixed; bottom: 68px; right: 12px; z-index: 160;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 6px; flex-direction: column; gap: 4px; min-width: 175px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.55);
+    }
+    #plus-menu.show { display: flex; }
+    .plus-menu-item {
+      background: transparent; color: var(--text); text-align: left; padding: 10px 12px;
+      border-radius: 10px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    }
+    .plus-menu-item:hover { background: var(--panel-2); }
+
+    /* Панель предпросмотра вложения / записи */
     #attachment-bar {
       display: none; background: var(--panel); padding: 8px 14px; border-top: 1px solid var(--border);
       align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
@@ -238,19 +374,23 @@
       font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Форма ввода: текст слева, кнопки вложений/голоса/отправки справа */
+    /* Форма ввода: текст слева, кнопки справа */
     #chat-form {
-      background: var(--panel); padding: 10px 12px; display: flex; gap: 6px;
+      background: var(--panel); padding: 10px 10px; display: flex; gap: 6px;
       border-top: 1px solid var(--border); flex-shrink: 0; align-items: center;
     }
-    #msg-input { flex: 1; border-radius: 14px; min-width: 0; padding: 11px 13px; }
-    .right-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    #msg-input { flex: 1; border-radius: 14px; min-width: 0; padding: 11px 12px; }
+    .right-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .tool-btn {
-      padding: 0 11px; height: 42px; font-size: 16px; border-radius: 12px; flex-shrink: 0;
+      padding: 0 10px; height: 42px; font-size: 15px; border-radius: 12px; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
     }
+    #voice-quick-send-btn {
+      display: none; padding: 0 10px; height: 42px; font-size: 13px; border-radius: 12px; flex-shrink: 0;
+    }
+    #voice-quick-send-btn.show { display: inline-flex; align-items: center; justify-content: center; }
     #send-btn {
-      padding: 0 15px; height: 42px; font-size: 16px; border-radius: 12px; flex-shrink: 0;
+      padding: 0 14px; height: 42px; font-size: 16px; border-radius: 12px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: inline-flex; align-items: center; justify-content: center;
     }
@@ -326,79 +466,140 @@
       </div>
     </div>
     <div class="header-right">
-      <button type="button" id="notif-btn" class="secondary icon-btn" title="Включить всплывающие уведомления">🔔 Оповещения</button>
+      <button type="button" id="stories-btn" class="secondary icon-btn" title="Истории участников">
+        <span>📸 Истории</span>
+        <span class="stories-badge-dot" id="stories-badge-dot"></span>
+      </button>
+      <button type="button" id="notif-btn" class="secondary icon-btn" title="Включить всплывающие уведомления">🔔</button>
       <button type="button" id="logout-btn" class="secondary icon-btn">Выйти</button>
     </div>
   </header>
 
-  <!-- Вкладки диалогов -->
-  <nav id="chat-tabs"></nav>
+  <!-- Рабочая область: левая панель собеседников + правая часть с чатом -->
+  <div id="workspace">
+    <!-- Левая сворачиваемая панель собеседников -->
+    <aside id="sidebar">
+      <div class="sidebar-top">
+        <span class="sidebar-heading">Диалоги</span>
+        <button type="button" id="hide-sidebar-btn" class="secondary icon-btn" title="Скрыть панель">◀</button>
+      </div>
+      <div id="sidebar-list"></div>
+    </aside>
 
-  <!-- Баннер входящего звонка -->
-  <div id="incoming-banner">
-    <div class="incoming-text" id="incoming-text">Входящий видеозвонок...</div>
-    <div class="incoming-actions">
-      <button type="button" id="accept-call-btn" class="success">Ответить</button>
-      <button type="button" id="dismiss-call-btn" class="secondary">Скрыть</button>
+    <!-- Правая часть: текущий диалог, звонок, сообщения, ввод -->
+    <div id="main-pane">
+      <!-- Баннер входящего звонка -->
+      <div id="incoming-banner">
+        <div class="incoming-text" id="incoming-text">Входящий видеозвонок...</div>
+        <div class="incoming-actions">
+          <button type="button" id="accept-call-btn" class="success">Ответить</button>
+          <button type="button" id="dismiss-call-btn" class="secondary">Скрыть</button>
+        </div>
+      </div>
+
+      <!-- Панель текущего чата + кнопка открытия/скрытия левой панели -->
+      <div id="thread-bar">
+        <div class="thread-left-group">
+          <button type="button" id="toggle-sidebar-btn" class="secondary" title="Показать или скрыть список собеседников">☰ Чаты</button>
+          <div class="thread-title-wrap">
+            <div class="thread-title" id="thread-title">Общий чат</div>
+            <div class="thread-status" id="thread-status">В звонке никого нет</div>
+          </div>
+        </div>
+        <button type="button" id="thread-call-btn" class="success">📹 Позвонить</button>
+      </div>
+
+      <!-- Активный видеозвонок -->
+      <section id="video-section">
+        <div class="call-header">
+          <span>Звонок: <span class="call-room-badge" id="call-room-label">Общий чат</span></span>
+          <span id="call-participants-count">Участников: 1</span>
+        </div>
+        <div class="video-grid" id="video-grid">
+          <div class="video-box">
+            <video id="local-video" autoplay muted playsinline></video>
+            <div class="video-label" id="local-video-label">Вы</div>
+          </div>
+        </div>
+        <div class="call-controls">
+          <button type="button" id="toggle-mic" class="secondary">🎤 Микрофон</button>
+          <button type="button" id="toggle-cam" class="secondary">📷 Камера</button>
+          <button type="button" id="share-screen" class="secondary">🖥️ Экран</button>
+          <button type="button" id="leave-call-btn" class="danger">Завершить</button>
+        </div>
+      </section>
+
+      <!-- Лента сообщений -->
+      <main id="chat-messages"></main>
+
+      <!-- Панель предпросмотра вложения / записи -->
+      <div id="attachment-bar">
+        <div class="attachment-left">
+          <img id="attachment-thumb" alt="Превью" />
+          <div class="attachment-icon-box" id="attachment-icon">📎</div>
+          <span class="attachment-name" id="attachment-name">Файл выбран</span>
+        </div>
+        <button type="button" id="cancel-attachment-btn" class="secondary icon-btn">✕ Убрать</button>
+      </div>
+
+      <!-- Форма ввода -->
+      <form id="chat-form">
+        <input type="file" id="photo-input" accept="image/*,.heic,.heif" style="display: none;" />
+        <input type="file" id="video-input" accept="video/*,.mp4,.mov,.webm" style="display: none;" />
+
+        <input type="text" id="msg-input" placeholder="Написать сообщение..." autocomplete="off" />
+
+        <div class="right-actions">
+          <button type="button" id="plus-btn" class="secondary tool-btn" title="Фото или видео">➕</button>
+          <button type="button" id="circle-btn" class="secondary tool-btn" title="Записать видео-кружочек">⭕</button>
+          <button type="button" id="voice-btn" class="secondary tool-btn" title="Записать голосовое">🎤</button>
+          <button type="button" id="voice-quick-send-btn" class="success" title="Остановить и сразу отправить голосовое">✅</button>
+          <button type="submit" id="send-btn" title="Отправить">➤</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- Панель текущего чата -->
-  <div id="thread-bar">
-    <div class="thread-title-wrap">
-      <div class="thread-title" id="thread-title">Общий чат</div>
-      <div class="thread-status" id="thread-status">В звонке никого нет</div>
-    </div>
-    <button type="button" id="thread-call-btn" class="success">📹 Позвонить</button>
-  </div>
-
-  <!-- Активный видеозвонок -->
-  <section id="video-section">
-    <div class="call-header">
-      <span>Звонок: <span class="call-room-badge" id="call-room-label">Общий чат</span></span>
-      <span id="call-participants-count">Участников: 1</span>
-    </div>
-    <div class="video-grid" id="video-grid">
-      <div class="video-box">
-        <video id="local-video" autoplay muted playsinline></video>
-        <div class="video-label" id="local-video-label">Вы</div>
+  <!-- Модальное окно историй -->
+  <div id="stories-modal">
+    <div class="stories-card">
+      <div class="stories-top">
+        <strong>📸 Истории (24 часа)</strong>
+        <button type="button" id="close-stories-btn" class="secondary icon-btn">✕ Закрыть</button>
+      </div>
+      <div class="stories-authors" id="stories-authors"></div>
+      <div class="story-viewer" id="story-viewer"></div>
+      <div class="story-create-box">
+        <input type="file" id="story-photo-input" accept="image/*,.heic,.heif" style="display: none;" />
+        <div id="story-draft-preview" style="font-size: 12px; color: var(--muted); display: none;"></div>
+        <div class="story-create-row">
+          <button type="button" id="story-pick-photo-btn" class="secondary icon-btn">📷 Фото</button>
+          <input type="text" id="story-text-input" placeholder="Текст истории..." maxlength="140" />
+          <button type="button" id="publish-story-btn" class="success icon-btn">Выложить</button>
+        </div>
       </div>
     </div>
-    <div class="call-controls">
-      <button type="button" id="toggle-mic" class="secondary">🎤 Микрофон</button>
-      <button type="button" id="toggle-cam" class="secondary">📷 Камера</button>
-      <button type="button" id="share-screen" class="secondary">🖥️ Экран</button>
-      <button type="button" id="leave-call-btn" class="danger">Завершить</button>
-    </div>
-  </section>
-
-  <!-- Лента сообщений -->
-  <main id="chat-messages"></main>
-
-  <!-- Панель предпросмотра вложения / записи -->
-  <div id="attachment-bar">
-    <div class="attachment-left">
-      <img id="attachment-thumb" alt="Превью" />
-      <div class="attachment-icon-box" id="attachment-icon">📎</div>
-      <span class="attachment-name" id="attachment-name">Файл выбран</span>
-    </div>
-    <button type="button" id="cancel-attachment-btn" class="secondary icon-btn">✕ Убрать</button>
   </div>
 
-  <!-- Форма ввода -->
-  <form id="chat-form">
-    <input type="file" id="photo-input" accept="image/*,.heic,.heif" style="display: none;" />
-    <input type="file" id="video-input" accept="video/*,.mp4,.mov,.webm" style="display: none;" />
-
-    <input type="text" id="msg-input" placeholder="Написать сообщение..." autocomplete="off" />
-
-    <div class="right-actions">
-      <button type="button" id="photo-btn" class="secondary tool-btn" title="Отправить фото">📷</button>
-      <button type="button" id="video-btn" class="secondary tool-btn" title="Отправить видео">🎬</button>
-      <button type="button" id="voice-btn" class="secondary tool-btn" title="Записать голосовое сообщение">🎤</button>
-      <button type="submit" id="send-btn" title="Отправить">➤</button>
+  <!-- Окошко записи видео-кружочка -->
+  <div id="circle-recorder-modal">
+    <div class="circle-card">
+      <div class="circle-timer" id="circle-timer">⭕ Запись: 0 / 30 сек</div>
+      <div class="circle-preview-wrap">
+        <video id="circle-preview-video" autoplay muted playsinline></video>
+      </div>
+      <div class="circle-actions">
+        <button type="button" id="stop-circle-btn" class="success">⏹️ Готово</button>
+        <button type="button" id="cancel-circle-btn" class="secondary">Отмена</button>
+      </div>
     </div>
-  </form>
+  </div>
+
+  <!-- Выпадающее меню плюсика -->
+  <div id="plus-menu">
+    <button type="button" class="plus-menu-item" id="menu-photo-btn">📷 Фотография</button>
+    <button type="button" class="plus-menu-item" id="menu-video-btn">🎬 Видеофайл</button>
+  </div>
 
   <!-- Полноэкранный просмотр фото -->
   <div id="lightbox">
@@ -453,16 +654,34 @@
     let renderedElements = {};
     let unreadCounts = {};
 
-    // Вложения: { type: 'photo' | 'video' | 'audio', dataUrl: string, label: string }
+    // Истории (живут 24 часа)
+    let storiesMap = {}; // { storyId: { uid, text, photo, ts } }
+    let selectedStoryAuthor = null;
+    let selectedStoryIndex = 0;
+    let draftStoryPhoto = null;
+    let seenStoriesCount = Number(localStorage.getItem("seen_stories_count") || "0");
+
+    // Вложения: { type: 'photo' | 'video' | 'circle' | 'audio', dataUrl: string, label: string }
     let pendingAttachment = null;
     let isSendingMessage = false;
 
     // Запись голосового сообщения
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    let recordTimerInterval = null;
-    let recordSeconds = 0;
+    let voiceRecorder = null;
+    let voiceChunks = [];
+    let voiceStream = null;
+    let voiceTimerInterval = null;
+    let voiceSeconds = 0;
     let isRecordingVoice = false;
+    let sendVoiceOnStop = false;
+
+    // Запись видео-кружочка
+    let circleRecorder = null;
+    let circleChunks = [];
+    let circleStream = null;
+    let circleTimerInterval = null;
+    let circleSeconds = 0;
+    let isRecordingCircle = false;
+    let cancelCircleOnStop = false;
 
     let callRoomsState = {};
     let dismissedCallSignature = null;
@@ -492,6 +711,21 @@
       return getName(peerId);
     };
 
+    // Сворачивание и разворачивание левой панели собеседников
+    const sidebarEl = document.getElementById("sidebar");
+    const toggleSidebarBtn = document.getElementById("toggle-sidebar-btn");
+    const hideSidebarBtn = document.getElementById("hide-sidebar-btn");
+
+    function setSidebarCollapsed(collapsed) {
+      sidebarEl.classList.toggle("collapsed", collapsed);
+      toggleSidebarBtn.textContent = collapsed ? "☰ Чаты" : "◀ Скрыть";
+    }
+
+    // На узких экранах по умолчанию скрыта, чтобы не перекрывать переписку
+    setSidebarCollapsed(window.innerWidth <= 640);
+    toggleSidebarBtn.onclick = () => setSidebarCollapsed(!sidebarEl.classList.contains("collapsed"));
+    hideSidebarBtn.onclick = () => setSidebarCollapsed(true);
+
     // Лайтбокс для просмотра фото
     const lightbox = document.getElementById("lightbox");
     const lightboxImg = document.getElementById("lightbox-img");
@@ -507,13 +741,27 @@
     lightbox.onclick = (e) => { if (e.target === lightbox) closeLightbox(); };
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
 
-    // Работа с панелью вложений
+    // Меню плюсика
+    const plusMenu = document.getElementById("plus-menu");
+    const plusBtn = document.getElementById("plus-btn");
+    plusBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (!roomRef) return alert("Сначала войди в чат.");
+      plusMenu.classList.toggle("show");
+    };
+    document.addEventListener("click", (e) => {
+      if (!plusMenu.contains(e.target) && e.target !== plusBtn) {
+        plusMenu.classList.remove("show");
+      }
+    });
+
+    // Панель предпросмотра вложения
     const attachmentBar = document.getElementById("attachment-bar");
     const attachmentThumb = document.getElementById("attachment-thumb");
     const attachmentIcon = document.getElementById("attachment-icon");
     const attachmentName = document.getElementById("attachment-name");
 
-    function showAttachmentBar({ type, thumbUrl, icon, label }) {
+    function showAttachmentBar({ thumbUrl, icon, label }) {
       if (thumbUrl) {
         attachmentThumb.src = thumbUrl;
         attachmentThumb.style.display = "block";
@@ -549,7 +797,6 @@
       });
     }
 
-    // Сжатие фото
     function loadImageFromFile(file) {
       return new Promise((resolve, reject) => {
         const blobUrl = URL.createObjectURL(file);
@@ -605,35 +852,33 @@
       throw new Error("Фото слишком большое для отправки.");
     }
 
-    // Выбор фото
+    // Фото из плюсика
     const photoInput = document.getElementById("photo-input");
-    const photoBtn = document.getElementById("photo-btn");
-    photoBtn.onclick = () => {
-      if (!roomRef) return alert("Сначала войди в чат.");
+    document.getElementById("menu-photo-btn").onclick = () => {
+      plusMenu.classList.remove("show");
       photoInput.click();
     };
     photoInput.onchange = async () => {
       const file = photoInput.files && photoInput.files[0];
       if (!file) return;
-      photoBtn.disabled = true;
-      showAttachmentBar({ type: "photo", icon: "📷", label: "Сжимаем фото..." });
+      plusBtn.disabled = true;
+      showAttachmentBar({ icon: "📷", label: "Сжимаем фото..." });
       try {
         const compressed = await compressImageFile(file);
         pendingAttachment = { type: "photo", dataUrl: compressed, label: file.name || "Фотография" };
-        showAttachmentBar({ type: "photo", thumbUrl: compressed, label: file.name || "Фотография" });
+        showAttachmentBar({ thumbUrl: compressed, label: file.name || "Фотография" });
       } catch (err) {
         alert(err.message || "Ошибка при обработке фото.");
         clearPendingAttachment();
       } finally {
-        photoBtn.disabled = false;
+        plusBtn.disabled = false;
       }
     };
 
-    // Выбор видеофайла
+    // Видеофайл из плюсика
     const videoInput = document.getElementById("video-input");
-    const videoBtn = document.getElementById("video-btn");
-    videoBtn.onclick = () => {
-      if (!roomRef) return alert("Сначала войди в чат.");
+    document.getElementById("menu-video-btn").onclick = () => {
+      plusMenu.classList.remove("show");
       videoInput.click();
     };
     videoInput.onchange = async () => {
@@ -644,30 +889,238 @@
         videoInput.value = "";
         return;
       }
-      videoBtn.disabled = true;
-      showAttachmentBar({ type: "video", icon: "🎬", label: "Загружаем видео..." });
+      plusBtn.disabled = true;
+      showAttachmentBar({ icon: "🎬", label: "Загружаем видео..." });
       try {
         const dataUrl = await readFileAsDataUrl(file);
         const safeVideoUrl = dataUrl.startsWith("data:")
           ? dataUrl.replace(/^data:[^;]+;/, `data:${file.type || "video/mp4"};`)
           : dataUrl;
         pendingAttachment = { type: "video", dataUrl: safeVideoUrl, label: file.name || "Видеофайл" };
-        showAttachmentBar({ type: "video", icon: "🎬", label: file.name || "Видеофайл" });
+        showAttachmentBar({ icon: "🎬", label: file.name || "Видеофайл" });
       } catch (err) {
         alert(err.message || "Не удалось прочитать видеофайл.");
         clearPendingAttachment();
       } finally {
-        videoBtn.disabled = false;
+        plusBtn.disabled = false;
       }
     };
 
-    // Голосовые сообщения
+    // Истории (просмотр и выкладка)
+    const storiesModal = document.getElementById("stories-modal");
+    const storyPhotoInput = document.getElementById("story-photo-input");
+    const storyDraftPreview = document.getElementById("story-draft-preview");
+
+    function getActiveStories() {
+      const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+      return Object.entries(storiesMap)
+        .filter(([, s]) => s && (s.ts || 0) >= cutoff)
+        .map(([id, s]) => ({ id, ...s }))
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    }
+
+    function updateStoriesBadge() {
+      const activeList = getActiveStories();
+      const dot = document.getElementById("stories-badge-dot");
+      dot.classList.toggle("show", activeList.length > seenStoriesCount);
+    }
+
+    function renderStoriesModal() {
+      const activeList = getActiveStories();
+      const authorsEl = document.getElementById("stories-authors");
+      const viewerEl = document.getElementById("story-viewer");
+
+      const authorIds = ALL_SLOTS.filter(uid => activeList.some(s => s.uid === uid));
+      if (!selectedStoryAuthor || !authorIds.includes(selectedStoryAuthor)) {
+        selectedStoryAuthor = authorIds.includes(currentUserId) ? currentUserId : (authorIds[0] || currentUserId);
+        selectedStoryIndex = 0;
+      }
+
+      authorsEl.innerHTML = ALL_SLOTS.map(uid => {
+        const has = authorIds.includes(uid);
+        const isSel = selectedStoryAuthor === uid;
+        const label = uid === currentUserId ? `${getName(uid)} (Вы)` : getName(uid);
+        return `
+          <button type="button" class="story-author-chip ${has ? "has-story" : ""} ${isSel ? "active" : ""}" data-uid="${uid}">
+            ${escapeHtml(label)}${has ? " •" : ""}
+          </button>
+        `;
+      }).join("");
+
+      authorsEl.querySelectorAll(".story-author-chip").forEach(btn => {
+        btn.onclick = () => {
+          selectedStoryAuthor = btn.dataset.uid;
+          selectedStoryIndex = 0;
+          renderStoriesModal();
+        };
+      });
+
+      const userStories = activeList.filter(s => s.uid === selectedStoryAuthor);
+      if (userStories.length === 0) {
+        viewerEl.innerHTML = `
+          <div class="story-stage">
+            <div>📸</div>
+            <div style="font-size: 14px; color: var(--muted);">У участника <strong>${escapeHtml(getName(selectedStoryAuthor))}</strong> пока нет активных историй за последние 24 часа.</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (selectedStoryIndex >= userStories.length) selectedStoryIndex = 0;
+      const currentStory = userStories[selectedStoryIndex];
+      const timeStr = new Date(currentStory.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      const barsHtml = userStories.map((_, idx) => `
+        <div class="story-bar"><div class="story-bar-fill" style="width: ${idx <= selectedStoryIndex ? "100%" : "0%"};"></div></div>
+      `).join("");
+
+      const hasSafePhoto = isSafeDataUrl(currentStory.photo, /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i);
+      const bodyHtml = hasSafePhoto
+        ? `<img src="${currentStory.photo}" alt="История" />${currentStory.text ? `<div class="story-caption">${escapeHtml(currentStory.text)}</div>` : ""}`
+        : `<div class="story-text-card">${escapeHtml(currentStory.text || "")}</div>`;
+
+      viewerEl.innerHTML = `
+        <div class="story-progress-bars">${barsHtml}</div>
+        <div class="story-stage">
+          <div class="story-time">${escapeHtml(getName(currentStory.uid))} • ${timeStr} (${selectedStoryIndex + 1}/${userStories.length})</div>
+          ${bodyHtml}
+          ${userStories.length > 1 ? `<button type="button" id="next-story-btn" class="secondary icon-btn">Следующая история ▶</button>` : ""}
+        </div>
+      `;
+
+      const nextBtn = document.getElementById("next-story-btn");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          selectedStoryIndex = (selectedStoryIndex + 1) % userStories.length;
+          renderStoriesModal();
+        };
+      }
+    }
+
+    document.getElementById("stories-btn").onclick = () => {
+      if (!roomRef) return alert("Сначала войди в чат.");
+      seenStoriesCount = getActiveStories().length;
+      localStorage.setItem("seen_stories_count", String(seenStoriesCount));
+      updateStoriesBadge();
+      storiesModal.classList.add("show");
+      renderStoriesModal();
+    };
+
+    document.getElementById("close-stories-btn").onclick = () => {
+      storiesModal.classList.remove("show");
+    };
+    storiesModal.onclick = (e) => {
+      if (e.target === storiesModal) storiesModal.classList.remove("show");
+    };
+
+    document.getElementById("story-pick-photo-btn").onclick = () => storyPhotoInput.click();
+    storyPhotoInput.onchange = async () => {
+      const file = storyPhotoInput.files && storyPhotoInput.files[0];
+      if (!file) return;
+      storyDraftPreview.style.display = "block";
+      storyDraftPreview.textContent = "Сжимаем фото для истории...";
+      try {
+        draftStoryPhoto = await compressImageFile(file);
+        storyDraftPreview.textContent = `📷 Фото прикреплено (${file.name || "изображение"})`;
+      } catch (err) {
+        draftStoryPhoto = null;
+        storyDraftPreview.textContent = err.message || "Не удалось подготовить фото.";
+      }
+    };
+
+    document.getElementById("publish-story-btn").onclick = async () => {
+      if (!roomRef || !currentUserId) return;
+      const textInput = document.getElementById("story-text-input");
+      const text = textInput.value.trim();
+      if (!text && !draftStoryPhoto) {
+        alert("Напиши текст или выбери фото для истории.");
+        return;
+      }
+
+      const btn = document.getElementById("publish-story-btn");
+      btn.disabled = true;
+      try {
+        const payload = {
+          uid: currentUserId,
+          text: text || "",
+          ts: Date.now()
+        };
+        if (draftStoryPhoto) {
+          payload.photo = draftStoryPhoto;
+        }
+        await roomRef.child("stories").push(payload);
+        textInput.value = "";
+        draftStoryPhoto = null;
+        storyPhotoInput.value = "";
+        storyDraftPreview.style.display = "none";
+        storyDraftPreview.textContent = "";
+        selectedStoryAuthor = currentUserId;
+        selectedStoryIndex = 0;
+        seenStoriesCount = getActiveStories().length + 1;
+        localStorage.setItem("seen_stories_count", String(seenStoriesCount));
+        updateStoriesBadge();
+      } catch (err) {
+        alert("Не удалось выложить историю: " + (err.message || "ошибка сети"));
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // Отправка сообщения
+    async function dispatchCurrentMessage() {
+      if (isSendingMessage || !roomRef || !currentUserId) return;
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text && !pendingAttachment) return;
+
+      const targetRef = activeThread === "general"
+        ? roomRef.child("messages")
+        : roomRef.child(`dmMessages/${getDmKey(currentUserId, activeThread.replace("dm:", ""))}`);
+
+      const payload = {
+        uid: currentUserId,
+        text: text || "",
+        ts: Date.now()
+      };
+      if (pendingAttachment) {
+        payload[pendingAttachment.type] = pendingAttachment.dataUrl;
+      }
+
+      const sendBtn = document.getElementById("send-btn");
+      isSendingMessage = true;
+      sendBtn.disabled = true;
+      try {
+        await targetRef.push(payload);
+        input.value = "";
+        clearPendingAttachment();
+      } catch (err) {
+        alert("Не удалось отправить сообщение: " + (err.message || "проверь размер файла и интернет"));
+      } finally {
+        isSendingMessage = false;
+        sendBtn.disabled = false;
+      }
+    }
+
+    // Голосовые сообщения + мгновенная отправка
     const voiceBtn = document.getElementById("voice-btn");
+    const voiceQuickSendBtn = document.getElementById("voice-quick-send-btn");
+
+    function stopVoiceRecording(autoSend = false) {
+      sendVoiceOnStop = autoSend;
+      if (voiceRecorder && voiceRecorder.state === "recording") {
+        voiceRecorder.stop();
+      }
+    }
+
+    voiceQuickSendBtn.onclick = () => {
+      if (isRecordingVoice) stopVoiceRecording(true);
+    };
+
     voiceBtn.onclick = async () => {
       if (!roomRef) return alert("Сначала войди в чат.");
 
-      if (isRecordingVoice && mediaRecorder) {
-        mediaRecorder.stop();
+      if (isRecordingVoice) {
+        stopVoiceRecording(false);
         return;
       }
 
@@ -677,54 +1130,169 @@
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = [];
-        recordSeconds = 0;
+        voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        voiceChunks = [];
+        voiceSeconds = 0;
+        sendVoiceOnStop = false;
 
         const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
         const chosenMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
-        mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        voiceRecorder = chosenMime ? new MediaRecorder(voiceStream, { mimeType: chosenMime }) : new MediaRecorder(voiceStream);
 
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        voiceRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) voiceChunks.push(e.data);
         };
 
-        mediaRecorder.onstop = async () => {
-          clearInterval(recordTimerInterval);
-          recordTimerInterval = null;
+        voiceRecorder.onstop = async () => {
+          clearInterval(voiceTimerInterval);
+          voiceTimerInterval = null;
           isRecordingVoice = false;
           voiceBtn.classList.remove("recording");
           voiceBtn.textContent = "🎤";
-          stream.getTracks().forEach(t => t.stop());
+          voiceQuickSendBtn.classList.remove("show");
+          if (voiceStream) {
+            voiceStream.getTracks().forEach(t => t.stop());
+            voiceStream = null;
+          }
 
-          if (recordedChunks.length === 0) return;
-          const mimeType = mediaRecorder.mimeType || chosenMime || "audio/webm";
-          const blob = new Blob(recordedChunks, { type: mimeType });
+          if (voiceChunks.length === 0) return;
+          const mimeType = voiceRecorder.mimeType || chosenMime || "audio/webm";
+          const blob = new Blob(voiceChunks, { type: mimeType });
           if (blob.size > 4 * 1024 * 1024) {
             alert("Голосовое сообщение слишком длинное.");
             return;
           }
           const dataUrl = await readFileAsDataUrl(blob);
-          const sec = Math.max(1, recordSeconds);
+          const sec = Math.max(1, voiceSeconds);
           pendingAttachment = { type: "audio", dataUrl, label: `Голосовое (${sec} сек)` };
-          showAttachmentBar({ type: "audio", icon: "🎤", label: `Голосовое (${sec} сек)` });
+          showAttachmentBar({ icon: "🎤", label: `Голосовое (${sec} сек)` });
+
+          if (sendVoiceOnStop) {
+            sendVoiceOnStop = false;
+            await dispatchCurrentMessage();
+          }
         };
 
-        mediaRecorder.start();
+        voiceRecorder.start();
         isRecordingVoice = true;
         voiceBtn.classList.add("recording");
         voiceBtn.textContent = "⏹️";
-        showAttachmentBar({ type: "audio", icon: "🔴", label: "Идёт запись: 0 сек (нажми ⏹️ для стопа)" });
+        voiceQuickSendBtn.classList.add("show");
+        showAttachmentBar({ icon: "🔴", label: "Идёт запись голоса: 0 сек" });
 
-        recordTimerInterval = setInterval(() => {
-          recordSeconds += 1;
-          attachmentName.textContent = `Идёт запись: ${recordSeconds} сек (нажми ⏹️ для стопа)`;
-          if (recordSeconds >= 120 && mediaRecorder && mediaRecorder.state === "recording") {
-            mediaRecorder.stop();
-          }
+        voiceTimerInterval = setInterval(() => {
+          voiceSeconds += 1;
+          attachmentName.textContent = `Идёт запись голоса: ${voiceSeconds} сек`;
+          if (voiceSeconds >= 120) stopVoiceRecording(false);
         }, 1000);
       } catch (err) {
         alert("Нет доступа к микрофону: " + err.message);
+      }
+    };
+
+    // Запись видео-кружочка (кнопка ⭕)
+    const circleBtn = document.getElementById("circle-btn");
+    const circleModal = document.getElementById("circle-recorder-modal");
+    const circlePreviewVideo = document.getElementById("circle-preview-video");
+    const circleTimerEl = document.getElementById("circle-timer");
+
+    function cleanupCircleStream() {
+      clearInterval(circleTimerInterval);
+      circleTimerInterval = null;
+      isRecordingCircle = false;
+      circlePreviewVideo.srcObject = null;
+      if (circleStream) {
+        circleStream.getTracks().forEach(t => t.stop());
+        circleStream = null;
+      }
+      circleModal.classList.remove("show");
+    }
+
+    document.getElementById("stop-circle-btn").onclick = () => {
+      cancelCircleOnStop = false;
+      if (circleRecorder && circleRecorder.state === "recording") {
+        circleRecorder.stop();
+      } else {
+        cleanupCircleStream();
+      }
+    };
+
+    document.getElementById("cancel-circle-btn").onclick = () => {
+      cancelCircleOnStop = true;
+      if (circleRecorder && circleRecorder.state === "recording") {
+        circleRecorder.stop();
+      } else {
+        cleanupCircleStream();
+      }
+    };
+
+    circleBtn.onclick = async () => {
+      if (!roomRef) return alert("Сначала войди в чат.");
+      if (isRecordingCircle) return;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        alert("Запись видео-кружочков не поддерживается в этом браузере.");
+        return;
+      }
+
+      try {
+        circleStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } },
+          audio: true
+        });
+        circlePreviewVideo.srcObject = circleStream;
+        circleModal.classList.add("show");
+
+        circleChunks = [];
+        circleSeconds = 0;
+        cancelCircleOnStop = false;
+        circleTimerEl.textContent = "⭕ Запись: 0 / 30 сек";
+
+        const candidates = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+        const chosenMime = candidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+        circleRecorder = chosenMime
+          ? new MediaRecorder(circleStream, { mimeType: chosenMime, videoBitsPerSecond: 450000 })
+          : new MediaRecorder(circleStream);
+
+        circleRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) circleChunks.push(e.data);
+        };
+
+        circleRecorder.onstop = async () => {
+          const shouldCancel = cancelCircleOnStop;
+          const sec = Math.max(1, circleSeconds);
+          const mimeType = circleRecorder.mimeType || chosenMime || "video/webm";
+          const chunksCopy = [...circleChunks];
+          cleanupCircleStream();
+
+          if (shouldCancel || chunksCopy.length === 0) return;
+
+          const blob = new Blob(chunksCopy, { type: mimeType });
+          if (blob.size > 6 * 1024 * 1024) {
+            alert("Кружочек получился слишком большим. Запиши покороче.");
+            return;
+          }
+          const dataUrl = await readFileAsDataUrl(blob);
+          pendingAttachment = { type: "circle", dataUrl, label: `Кружочек (${sec} сек)` };
+          showAttachmentBar({ icon: "⭕", label: `Кружочек (${sec} сек) готов к отправке` });
+        };
+
+        circleRecorder.start();
+        isRecordingCircle = true;
+
+        circleTimerInterval = setInterval(() => {
+          circleSeconds += 1;
+          circleTimerEl.textContent = `⭕ Запись: ${circleSeconds} / 30 сек`;
+          if (circleSeconds >= 30) {
+            cancelCircleOnStop = false;
+            if (circleRecorder && circleRecorder.state === "recording") {
+              circleRecorder.stop();
+            }
+          }
+        }, 1000);
+      } catch (err) {
+        cleanupCircleStream();
+        alert("Не удалось открыть камеру для кружочка: " + err.message);
       }
     };
 
@@ -739,10 +1307,10 @@
         btn.textContent = "🔔 Вкл";
         btn.classList.add("notif-on");
       } else if (Notification.permission === "denied") {
-        btn.textContent = "🔕 Запрещены";
+        btn.textContent = "🔕";
         btn.classList.remove("notif-on");
       } else {
-        btn.textContent = "🔔 Оповещения";
+        btn.textContent = "🔔";
         btn.classList.remove("notif-on");
       }
     }
@@ -753,7 +1321,7 @@
         await Notification.requestPermission();
         updateNotifButtonUI();
         if (Notification.permission === "granted") {
-          sendBrowserNotification("Уведомления включены", "Теперь вы не пропустите сообщения, медиа и звонки", "notif-test");
+          sendBrowserNotification("Уведомления включены", "Теперь вы не пропустите сообщения, кружочки и звонки", "notif-test");
         }
       } else if (Notification.permission === "denied") {
         alert("Уведомления заблокированы в настройках браузера. Разреши их рядом с адресной строкой.");
@@ -781,7 +1349,7 @@
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && activeThread) {
         unreadCounts[activeThread] = 0;
-        renderTabs();
+        renderSidebarList();
         updateDocumentTitle();
       }
     });
@@ -855,45 +1423,67 @@
       location.reload();
     };
 
-    function renderTabs() {
-      const tabsEl = document.getElementById("chat-tabs");
+    function renderSidebarList() {
+      const listEl = document.getElementById("sidebar-list");
       if (!currentUserId) return;
 
       const others = ALL_SLOTS.filter(id => id !== currentUserId);
+      const onlineOthersCount = others.filter(id => onlineMap[id]).length;
+
       const items = [
-        { id: "general", label: "Общий чат", badge: "👥", isOnline: Object.keys(onlineMap).length > 1 },
+        {
+          id: "general",
+          label: "Общий чат",
+          sub: onlineOthersCount > 0 ? `В сети ещё ${onlineOthersCount}` : "Все участники",
+          badge: "👥",
+          isOnline: onlineOthersCount > 0
+        },
         ...others.map(peerId => {
           const name = getName(peerId);
+          const isOnline = Boolean(onlineMap[peerId]);
           return {
             id: getDmThreadId(peerId),
             label: name,
+            sub: isOnline ? "В сети" : "Не в сети",
             badge: getInitials(name),
-            isOnline: Boolean(onlineMap[peerId])
+            isOnline
           };
         })
       ];
 
-      tabsEl.innerHTML = items.map(item => {
+      listEl.innerHTML = items.map(item => {
         const isActive = activeThread === item.id;
         const count = (isActive && !document.hidden) ? 0 : (unreadCounts[item.id] || 0);
         const roomKey = getCallRoomKeyForThread(item.id);
         const callers = Object.keys(callRoomsState[roomKey] || {}).filter(id => id !== currentUserId);
         const hasCall = callers.length > 0;
         return `
-          <button type="button" class="tab-btn ${isActive ? "active" : ""}" data-thread="${item.id}">
-            <span class="avatar-dot">
-              ${escapeHtml(item.badge)}
-              <span class="status-led ${item.isOnline ? "online" : ""}"></span>
+          <button type="button" class="peer-item ${isActive ? "active" : ""}" data-thread="${item.id}">
+            <span class="peer-left">
+              <span class="avatar-dot">
+                ${escapeHtml(item.badge)}
+                <span class="status-led ${item.isOnline ? "online" : ""}"></span>
+              </span>
+              <span class="peer-label-wrap">
+                <span class="peer-name">${escapeHtml(item.label)}</span>
+                <span class="peer-sub">${escapeHtml(item.sub)}</span>
+              </span>
             </span>
-            <span>${escapeHtml(item.label)}</span>
-            ${hasCall ? `<span title="Идёт звонок">📞</span>` : ""}
-            <span class="unread-dot ${count > 0 ? "show" : ""}">${count > 99 ? "99+" : count}</span>
+            <span style="display: inline-flex; align-items: center; gap: 4px;">
+              ${hasCall ? `<span title="Идёт звонок">📞</span>` : ""}
+              <span class="unread-dot ${count > 0 ? "show" : ""}">${count > 99 ? "99+" : count}</span>
+            </span>
           </button>
         `;
       }).join("");
 
-      tabsEl.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.onclick = () => switchThread(btn.dataset.thread);
+      listEl.querySelectorAll(".peer-item").forEach(btn => {
+        btn.onclick = () => {
+          switchThread(btn.dataset.thread);
+          if (window.innerWidth <= 640) {
+            setSidebarCollapsed(true);
+          }
+        };
       });
       updateDocumentTitle();
     }
@@ -921,7 +1511,7 @@
         const names = otherParticipants.map(id => getName(id)).join(", ");
         statusEl.textContent = `Идёт звонок: ${names}`;
         statusEl.className = "thread-status active-call";
-        callBtn.textContent = isDm ? "📞 Ответить" : "📞 Войти в звонок";
+        callBtn.textContent = isDm ? "📞 Ответить" : "📞 Войти";
         callBtn.className = "success";
       } else {
         if (isDm) {
@@ -929,10 +1519,10 @@
           statusEl.textContent = isPeerOnline ? "🟢 В сети" : "⚪ Не в сети";
         } else {
           const onlineCount = Object.keys(onlineMap).length;
-          statusEl.textContent = `Участников в сети: ${onlineCount} из 4`;
+          statusEl.textContent = `В сети: ${onlineCount} из 4`;
         }
         statusEl.className = "thread-status";
-        callBtn.textContent = isDm ? "📞 Видеозвонок" : "📹 Общий звонок";
+        callBtn.textContent = isDm ? "📞 Звонок" : "📹 Звонок";
         callBtn.className = "success";
       }
 
@@ -1015,7 +1605,7 @@
         input.placeholder = `Личное сообщение для ${getName(peerId)}...`;
       }
 
-      renderTabs();
+      renderSidebarList();
       updateThreadBarAndIncoming();
       renderActiveMessages();
     }
@@ -1073,6 +1663,18 @@
         hasMedia = true;
       }
 
+      if (isSafeDataUrl(msg.circle, /^data:video\/[a-z0-9.+-]+;base64,/i)) {
+        const vid = document.createElement("video");
+        vid.className = "msg-circle";
+        vid.src = msg.circle;
+        vid.controls = true;
+        vid.playsInline = true;
+        vid.loop = true;
+        vid.preload = "metadata";
+        div.appendChild(vid);
+        hasMedia = true;
+      }
+
       if (isSafeDataUrl(msg.video, /^data:video\/[a-z0-9.+-]+;base64,/i)) {
         const vid = document.createElement("video");
         vid.className = "msg-video";
@@ -1107,6 +1709,7 @@
 
     function getNotificationMediaLabel(msg) {
       if (msg.text) return msg.text;
+      if (msg.circle) return "⭕ Прислал видео-кружочек";
       if (msg.video) return "🎬 Отправил видео";
       if (msg.audio) return "🎤 Голосовое сообщение";
       if (msg.photo) return "📷 Отправил фотографию";
@@ -1132,7 +1735,7 @@
       if (isNew && !isInitialBatch && msg.uid !== currentUserId) {
         if (!isCurrentAndVisible) {
           unreadCounts[threadId] = (unreadCounts[threadId] || 0) + 1;
-          renderTabs();
+          renderSidebarList();
           playMessageDing();
           const sender = getName(msg.uid);
           const title = threadId === "general" ? `${sender} (Общий чат)` : `${sender} (Лично)`;
@@ -1156,8 +1759,11 @@
         document.getElementById("call-room-label").textContent = getThreadLabel(activeCallThreadId);
       }
 
-      renderTabs();
+      renderSidebarList();
       updateThreadBarAndIncoming();
+      if (storiesModal.classList.contains("show")) {
+        renderStoriesModal();
+      }
 
       Object.keys(peers).forEach(peerId => {
         const label = document.querySelector(`#box-${peerId} .video-label`);
@@ -1211,8 +1817,23 @@
         onlineMap = snap.val() || {};
         const count = Object.keys(onlineMap).length;
         document.getElementById("online-count").textContent = `Онлайн: ${count} из 4`;
-        renderTabs();
+        renderSidebarList();
         updateThreadBarAndIncoming();
+      });
+
+      // Подписка на истории (24ч)
+      let storiesInitialized = false;
+      roomRef.child("stories").limitToLast(40).on("value", snap => {
+        storiesMap = snap.val() || {};
+        const activeCount = getActiveStories().length;
+        if (!storiesInitialized) {
+          storiesInitialized = true;
+          if (seenStoriesCount > activeCount) seenStoriesCount = activeCount;
+        }
+        updateStoriesBadge();
+        if (storiesModal.classList.contains("show")) {
+          renderStoriesModal();
+        }
       });
 
       const watchedRoomKeys = [
@@ -1222,7 +1843,7 @@
       watchedRoomKeys.forEach(rKey => {
         roomRef.child(`calls/${rKey}/participants`).on("value", snap => {
           callRoomsState[rKey] = snap.val() || {};
-          renderTabs();
+          renderSidebarList();
           updateThreadBarAndIncoming();
           if (isInCall && activeCallRoomKey === rKey) {
             updateCallGridLayout();
@@ -1241,45 +1862,13 @@
         subscribeThread(roomRef.child(`dmMessages/${dmKey}`), threadId);
       });
 
-      const sendBtn = document.getElementById("send-btn");
       document.getElementById("chat-form").onsubmit = async e => {
         e.preventDefault();
-        if (isSendingMessage) return;
-
-        if (isRecordingVoice && mediaRecorder && mediaRecorder.state === "recording") {
-          mediaRecorder.stop();
+        if (isRecordingVoice) {
+          stopVoiceRecording(true);
           return;
         }
-
-        const input = document.getElementById("msg-input");
-        const text = input.value.trim();
-        if (!text && !pendingAttachment) return;
-
-        const targetRef = activeThread === "general"
-          ? roomRef.child("messages")
-          : roomRef.child(`dmMessages/${getDmKey(currentUserId, activeThread.replace("dm:", ""))}`);
-
-        const payload = {
-          uid: currentUserId,
-          text: text || "",
-          ts: Date.now()
-        };
-        if (pendingAttachment) {
-          payload[pendingAttachment.type] = pendingAttachment.dataUrl;
-        }
-
-        isSendingMessage = true;
-        sendBtn.disabled = true;
-        try {
-          await targetRef.push(payload);
-          input.value = "";
-          clearPendingAttachment();
-        } catch (err) {
-          alert("Не удалось отправить сообщение: " + (err.message || "проверь размер файла и интернет"));
-        } finally {
-          isSendingMessage = false;
-          sendBtn.disabled = false;
-        }
+        await dispatchCurrentMessage();
       };
 
       document.getElementById("leave-call-btn").onclick = () => leaveCallRoom();
