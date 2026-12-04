@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Свой Чат</title>
 
-  <!-- Красивая SVG-иконка вкладки и приложения -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='55%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='32' fill='url(%23g)'/%3E%3Cpath d='M34 42c0-7.7 6.3-14 14-14h32c7.7 0 14 6.3 14 14v28c0 7.7-6.3 14-14 14H56l-16 14v-14h-2c-7.7 0-14-6.3-14-14V42z' fill='%23ffffff' fill-opacity='0.96'/%3E%3Crect x='45' y='45' width='24' height='18' rx='4' fill='%234f46e5'/%3E%3Cpath d='M72 50l10-6v20l-10-6V50z' fill='%234f46e5'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='55%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M34 42c0-7.7 6.3-14 14-14h32c7.7 0 14 6.3 14 14v28c0 7.7-6.3 14-14 14H56l-16 14v-14h-2c-7.7 0-14-6.3-14-14V42z' fill='%23ffffff'/%3E%3Crect x='45' y='45' width='24' height='18' rx='4' fill='%234f46e5'/%3E%3Cpath d='M72 50l10-6v20l-10-6V50z' fill='%234f46e5'/%3E%3C/svg%3E" />
 
@@ -58,12 +57,18 @@
     select:focus, input:focus { border-color: var(--accent); }
     button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; transition: 0.15s; }
     button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.danger { background: var(--danger); color: #fff; }
     button.danger:hover { background: var(--danger-hover); }
     button.success { background: var(--success); color: #03261b; }
     button.success:hover { background: var(--success-hover); }
     button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     button.secondary:hover { background: #243354; }
+    button.recording { background: var(--danger); color: #fff; animation: recPulse 1s infinite; }
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+    }
 
     /* Шапка */
     header {
@@ -186,7 +191,7 @@
       flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
     }
     .msg {
-      max-width: 78%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--panel);
+      max-width: 80%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--panel);
       border: 1px solid var(--border); align-self: flex-start; line-height: 1.45; word-wrap: break-word;
     }
     .msg.mine {
@@ -200,39 +205,54 @@
       border-radius: 10px; cursor: pointer; margin-top: 2px; object-fit: contain;
       background: rgba(2,6,23,0.35);
     }
+    .msg-video {
+      display: block; max-width: 100%; max-height: 300px; width: auto; height: auto;
+      border-radius: 10px; margin-top: 2px; background: #020617;
+    }
+    .msg-audio {
+      display: block; width: 230px; max-width: 100%; height: 36px; margin-top: 2px;
+    }
     .msg-caption { margin-top: 6px; font-size: 14px; }
     .empty-chat {
       margin: auto; color: var(--muted); font-size: 14px; text-align: center; padding: 24px;
       display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
 
-    /* Превью выбранного фото перед отправкой */
-    #photo-preview-bar {
+    /* Панель предпросмотра вложения или записи голоса */
+    #attachment-bar {
       display: none; background: var(--panel); padding: 8px 14px; border-top: 1px solid var(--border);
       align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
     }
-    #photo-preview-bar.show { display: flex; }
-    .photo-preview-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    #photo-preview-thumb {
-      width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border);
+    #attachment-bar.show { display: flex; }
+    .attachment-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    #attachment-thumb {
+      width: 48px; height: 48px; object-fit: cover; border-radius: 8px;
+      border: 1px solid var(--border); background: #020617; display: none;
     }
-    .photo-preview-name {
+    .attachment-icon-box {
+      width: 48px; height: 48px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); display: inline-flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .attachment-name {
       font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Форма ввода */
+    /* Форма ввода: текст слева, кнопки вложений/голоса/отправки справа */
     #chat-form {
-      background: var(--panel); padding: 10px 14px; display: flex; gap: 8px;
+      background: var(--panel); padding: 10px 12px; display: flex; gap: 6px;
       border-top: 1px solid var(--border); flex-shrink: 0; align-items: center;
     }
-    #photo-btn {
-      padding: 0 13px; height: 44px; font-size: 17px; border-radius: 14px; flex-shrink: 0;
+    #msg-input { flex: 1; border-radius: 14px; min-width: 0; padding: 11px 13px; }
+    .right-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tool-btn {
+      padding: 0 11px; height: 42px; font-size: 16px; border-radius: 12px; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    #msg-input { flex: 1; border-radius: 14px; min-width: 0; }
     #send-btn {
-      padding: 0 18px; height: 44px; font-size: 16px; border-radius: 14px; flex-shrink: 0;
+      padding: 0 15px; height: 42px; font-size: 16px; border-radius: 12px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: inline-flex; align-items: center; justify-content: center;
     }
 
     /* Полноэкранный просмотр фото */
@@ -355,21 +375,29 @@
   <!-- Лента сообщений -->
   <main id="chat-messages"></main>
 
-  <!-- Панель предпросмотра выбранного фото -->
-  <div id="photo-preview-bar">
-    <div class="photo-preview-left">
-      <img id="photo-preview-thumb" alt="Превью" />
-      <span class="photo-preview-name" id="photo-preview-name">Фото готово к отправке</span>
+  <!-- Панель предпросмотра вложения / записи -->
+  <div id="attachment-bar">
+    <div class="attachment-left">
+      <img id="attachment-thumb" alt="Превью" />
+      <div class="attachment-icon-box" id="attachment-icon">📎</div>
+      <span class="attachment-name" id="attachment-name">Файл выбран</span>
     </div>
-    <button type="button" id="cancel-photo-btn" class="secondary icon-btn">✕ Убрать</button>
+    <button type="button" id="cancel-attachment-btn" class="secondary icon-btn">✕ Убрать</button>
   </div>
 
-  <!-- Форма отправки -->
+  <!-- Форма ввода -->
   <form id="chat-form">
-    <input type="file" id="photo-input" accept="image/*" style="display: none;" />
-    <button type="button" id="photo-btn" class="secondary" title="Прикрепить фотографию">📷</button>
+    <input type="file" id="photo-input" accept="image/*,.heic,.heif" style="display: none;" />
+    <input type="file" id="video-input" accept="video/*,.mp4,.mov,.webm" style="display: none;" />
+
     <input type="text" id="msg-input" placeholder="Написать сообщение..." autocomplete="off" />
-    <button type="submit" id="send-btn">➤</button>
+
+    <div class="right-actions">
+      <button type="button" id="photo-btn" class="secondary tool-btn" title="Отправить фото">📷</button>
+      <button type="button" id="video-btn" class="secondary tool-btn" title="Отправить видео">🎬</button>
+      <button type="button" id="voice-btn" class="secondary tool-btn" title="Записать голосовое сообщение">🎤</button>
+      <button type="submit" id="send-btn" title="Отправить">➤</button>
+    </div>
   </form>
 
   <!-- Полноэкранный просмотр фото -->
@@ -425,7 +453,16 @@
     let renderedElements = {};
     let unreadCounts = {};
 
-    let pendingPhotoDataUrl = null;
+    // Вложения: { type: 'photo' | 'video' | 'audio', dataUrl: string, label: string }
+    let pendingAttachment = null;
+    let isSendingMessage = false;
+
+    // Запись голосового сообщения
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordTimerInterval = null;
+    let recordSeconds = 0;
+    let isRecordingVoice = false;
 
     let callRoomsState = {};
     let dismissedCallSignature = null;
@@ -470,75 +507,228 @@
     lightbox.onclick = (e) => { if (e.target === lightbox) closeLightbox(); };
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
 
-    // Сжатие выбранного изображения в DataURL (JPEG)
-    function compressImageFile(file, maxSide = 1280, quality = 0.78) {
+    // Работа с панелью вложений
+    const attachmentBar = document.getElementById("attachment-bar");
+    const attachmentThumb = document.getElementById("attachment-thumb");
+    const attachmentIcon = document.getElementById("attachment-icon");
+    const attachmentName = document.getElementById("attachment-name");
+
+    function showAttachmentBar({ type, thumbUrl, icon, label }) {
+      if (thumbUrl) {
+        attachmentThumb.src = thumbUrl;
+        attachmentThumb.style.display = "block";
+        attachmentIcon.style.display = "none";
+      } else {
+        attachmentThumb.src = "";
+        attachmentThumb.style.display = "none";
+        attachmentIcon.textContent = icon || "📎";
+        attachmentIcon.style.display = "inline-flex";
+      }
+      attachmentName.textContent = label;
+      attachmentBar.classList.add("show");
+    }
+
+    function clearPendingAttachment() {
+      pendingAttachment = null;
+      document.getElementById("photo-input").value = "";
+      document.getElementById("video-input").value = "";
+      attachmentThumb.src = "";
+      attachmentThumb.style.display = "none";
+      attachmentIcon.style.display = "inline-flex";
+      attachmentBar.classList.remove("show");
+    }
+
+    document.getElementById("cancel-attachment-btn").onclick = clearPendingAttachment;
+
+    function readFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Не удалось прочитать файл"));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("Файл не является изображением"));
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxSide || height > maxSide) {
-              if (width >= height) {
-                height = Math.round((height * maxSide) / width);
-                width = maxSide;
-              } else {
-                width = Math.round((width * maxSide) / height);
-                height = maxSide;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            resolve(dataUrl);
-          };
-          img.src = reader.result;
-        };
+        reader.onerror = () => reject(new Error("Не удалось прочитать файл."));
+        reader.onload = () => resolve(reader.result);
         reader.readAsDataURL(file);
       });
     }
 
-    const photoInput = document.getElementById("photo-input");
-    const photoPreviewBar = document.getElementById("photo-preview-bar");
-    const photoPreviewThumb = document.getElementById("photo-preview-thumb");
-    const photoPreviewName = document.getElementById("photo-preview-name");
-
-    function clearPendingPhoto() {
-      pendingPhotoDataUrl = null;
-      photoInput.value = "";
-      photoPreviewThumb.src = "";
-      photoPreviewBar.classList.remove("show");
+    // Сжатие фото
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const blobUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(blobUrl);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(blobUrl);
+          const reader = new FileReader();
+          reader.onload = () => {
+            const fallbackImg = new Image();
+            fallbackImg.onload = () => resolve(fallbackImg);
+            fallbackImg.onerror = () => reject(new Error("Не удалось прочитать фото. Попробуй JPEG или PNG."));
+            fallbackImg.src = reader.result;
+          };
+          reader.onerror = () => reject(new Error("Ошибка чтения файла."));
+          reader.readAsDataURL(file);
+        };
+        img.src = blobUrl;
+      });
     }
 
-    document.getElementById("photo-btn").onclick = () => photoInput.click();
-    document.getElementById("cancel-photo-btn").onclick = clearPendingPhoto;
+    async function compressImageFile(file) {
+      const img = await loadImageFromFile(file);
+      const attempts = [
+        { maxSide: 1024, quality: 0.75 },
+        { maxSide: 800, quality: 0.65 },
+        { maxSide: 640, quality: 0.55 }
+      ];
 
+      for (const opt of attempts) {
+        let { width, height } = img;
+        if (!width || !height) throw new Error("Пустое изображение.");
+        if (width > opt.maxSide || height > opt.maxSide) {
+          if (width >= height) {
+            height = Math.max(1, Math.round((height * opt.maxSide) / width));
+            width = opt.maxSide;
+          } else {
+            width = Math.max(1, Math.round((width * opt.maxSide) / height));
+            height = opt.maxSide;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", opt.quality);
+        if (dataUrl.length <= 1400000) return dataUrl;
+      }
+      throw new Error("Фото слишком большое для отправки.");
+    }
+
+    // Выбор фото
+    const photoInput = document.getElementById("photo-input");
+    const photoBtn = document.getElementById("photo-btn");
+    photoBtn.onclick = () => {
+      if (!roomRef) return alert("Сначала войди в чат.");
+      photoInput.click();
+    };
     photoInput.onchange = async () => {
       const file = photoInput.files && photoInput.files[0];
       if (!file) return;
+      photoBtn.disabled = true;
+      showAttachmentBar({ type: "photo", icon: "📷", label: "Сжимаем фото..." });
       try {
         const compressed = await compressImageFile(file);
-        if (compressed.length > 2500000) {
-          alert("Фотография слишком большая даже после сжатия. Выбери кадр поменьше.");
-          clearPendingPhoto();
-          return;
-        }
-        pendingPhotoDataUrl = compressed;
-        photoPreviewThumb.src = compressed;
-        photoPreviewName.textContent = file.name || "Фотография";
-        photoPreviewBar.classList.add("show");
+        pendingAttachment = { type: "photo", dataUrl: compressed, label: file.name || "Фотография" };
+        showAttachmentBar({ type: "photo", thumbUrl: compressed, label: file.name || "Фотография" });
       } catch (err) {
-        alert(err.message || "Ошибка при обработке фото");
-        clearPendingPhoto();
+        alert(err.message || "Ошибка при обработке фото.");
+        clearPendingAttachment();
+      } finally {
+        photoBtn.disabled = false;
       }
     };
 
-    // Управление системными уведомлениями браузера
+    // Выбор видеофайла
+    const videoInput = document.getElementById("video-input");
+    const videoBtn = document.getElementById("video-btn");
+    videoBtn.onclick = () => {
+      if (!roomRef) return alert("Сначала войди в чат.");
+      videoInput.click();
+    };
+    videoInput.onchange = async () => {
+      const file = videoInput.files && videoInput.files[0];
+      if (!file) return;
+      if (file.size > 9 * 1024 * 1024) {
+        alert("Видео слишком большое (максимум ~9 МБ). Выбери короткий ролик.");
+        videoInput.value = "";
+        return;
+      }
+      videoBtn.disabled = true;
+      showAttachmentBar({ type: "video", icon: "🎬", label: "Загружаем видео..." });
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        const safeVideoUrl = dataUrl.startsWith("data:")
+          ? dataUrl.replace(/^data:[^;]+;/, `data:${file.type || "video/mp4"};`)
+          : dataUrl;
+        pendingAttachment = { type: "video", dataUrl: safeVideoUrl, label: file.name || "Видеофайл" };
+        showAttachmentBar({ type: "video", icon: "🎬", label: file.name || "Видеофайл" });
+      } catch (err) {
+        alert(err.message || "Не удалось прочитать видеофайл.");
+        clearPendingAttachment();
+      } finally {
+        videoBtn.disabled = false;
+      }
+    };
+
+    // Голосовые сообщения
+    const voiceBtn = document.getElementById("voice-btn");
+    voiceBtn.onclick = async () => {
+      if (!roomRef) return alert("Сначала войди в чат.");
+
+      if (isRecordingVoice && mediaRecorder) {
+        mediaRecorder.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        alert("Запись голосовых сообщений не поддерживается в этом браузере.");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        recordSeconds = 0;
+
+        const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+        const chosenMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+        mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          clearInterval(recordTimerInterval);
+          recordTimerInterval = null;
+          isRecordingVoice = false;
+          voiceBtn.classList.remove("recording");
+          voiceBtn.textContent = "🎤";
+          stream.getTracks().forEach(t => t.stop());
+
+          if (recordedChunks.length === 0) return;
+          const mimeType = mediaRecorder.mimeType || chosenMime || "audio/webm";
+          const blob = new Blob(recordedChunks, { type: mimeType });
+          if (blob.size > 4 * 1024 * 1024) {
+            alert("Голосовое сообщение слишком длинное.");
+            return;
+          }
+          const dataUrl = await readFileAsDataUrl(blob);
+          const sec = Math.max(1, recordSeconds);
+          pendingAttachment = { type: "audio", dataUrl, label: `Голосовое (${sec} сек)` };
+          showAttachmentBar({ type: "audio", icon: "🎤", label: `Голосовое (${sec} сек)` });
+        };
+
+        mediaRecorder.start();
+        isRecordingVoice = true;
+        voiceBtn.classList.add("recording");
+        voiceBtn.textContent = "⏹️";
+        showAttachmentBar({ type: "audio", icon: "🔴", label: "Идёт запись: 0 сек (нажми ⏹️ для стопа)" });
+
+        recordTimerInterval = setInterval(() => {
+          recordSeconds += 1;
+          attachmentName.textContent = `Идёт запись: ${recordSeconds} сек (нажми ⏹️ для стопа)`;
+          if (recordSeconds >= 120 && mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+          }
+        }, 1000);
+      } catch (err) {
+        alert("Нет доступа к микрофону: " + err.message);
+      }
+    };
+
+    // Системные уведомления браузера
     function updateNotifButtonUI() {
       const btn = document.getElementById("notif-btn");
       if (!("Notification" in window)) {
@@ -563,7 +753,7 @@
         await Notification.requestPermission();
         updateNotifButtonUI();
         if (Notification.permission === "granted") {
-          sendBrowserNotification("Уведомления включены", "Теперь вы не пропустите сообщения, фото и звонки", "notif-test");
+          sendBrowserNotification("Уведомления включены", "Теперь вы не пропустите сообщения, медиа и звонки", "notif-test");
         }
       } else if (Notification.permission === "denied") {
         alert("Уведомления заблокированы в настройках браузера. Разреши их рядом с адресной строкой.");
@@ -629,7 +819,6 @@
       playTone(580, 760, 0.18);
     }
 
-    // Проверка сохранённого входа
     const savedUser = localStorage.getItem("chat_user");
     const savedCode = localStorage.getItem("chat_code");
     const savedName = localStorage.getItem("chat_name");
@@ -844,7 +1033,7 @@
         empty.className = "empty-chat";
         empty.innerHTML = activeThread === "general"
           ? "<div>💬</div><div>В общем чате пока тихо. Напишите первым!</div>"
-          : "<div>🔒</div><div>Личный чат. Сообщения и фото видны только вам двоим.</div>";
+          : "<div>🔒</div><div>Личный чат. Сообщения и медиа видны только вам двоим.</div>";
         box.appendChild(empty);
         return;
       }
@@ -855,8 +1044,8 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function isSafeImageSrc(src) {
-      return typeof src === "string" && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(src);
+    function isSafeDataUrl(src, prefixRegex) {
+      return typeof src === "string" && prefixRegex.test(src);
     }
 
     function appendMessageElement(box, key, msg) {
@@ -871,7 +1060,9 @@
       metaDiv.textContent = `${isMine ? "Вы" : getName(msg.uid)} • ${time}`;
       div.appendChild(metaDiv);
 
-      if (isSafeImageSrc(msg.photo)) {
+      let hasMedia = false;
+
+      if (isSafeDataUrl(msg.photo, /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i)) {
         const img = document.createElement("img");
         img.className = "msg-photo";
         img.src = msg.photo;
@@ -879,17 +1070,47 @@
         img.loading = "lazy";
         img.onclick = () => openLightbox(msg.photo);
         div.appendChild(img);
+        hasMedia = true;
+      }
+
+      if (isSafeDataUrl(msg.video, /^data:video\/[a-z0-9.+-]+;base64,/i)) {
+        const vid = document.createElement("video");
+        vid.className = "msg-video";
+        vid.src = msg.video;
+        vid.controls = true;
+        vid.playsInline = true;
+        vid.preload = "metadata";
+        div.appendChild(vid);
+        hasMedia = true;
+      }
+
+      if (isSafeDataUrl(msg.audio, /^data:audio\/[a-z0-9.+-]+;base64,/i)) {
+        const aud = document.createElement("audio");
+        aud.className = "msg-audio";
+        aud.src = msg.audio;
+        aud.controls = true;
+        aud.preload = "metadata";
+        div.appendChild(aud);
+        hasMedia = true;
       }
 
       if (msg.text) {
         const textDiv = document.createElement("div");
-        textDiv.className = isSafeImageSrc(msg.photo) ? "msg-caption" : "";
+        textDiv.className = hasMedia ? "msg-caption" : "";
         textDiv.textContent = msg.text;
         div.appendChild(textDiv);
       }
 
       box.appendChild(div);
       renderedElements[key] = { element: div, msg };
+    }
+
+    function getNotificationMediaLabel(msg) {
+      if (msg.text) return msg.text;
+      if (msg.video) return "🎬 Отправил видео";
+      if (msg.audio) return "🎤 Голосовое сообщение";
+      if (msg.photo) return "📷 Отправил фотографию";
+      return "Новое сообщение";
     }
 
     function handleIncomingMessage(threadId, key, msg, isInitialBatch) {
@@ -915,8 +1136,7 @@
           playMessageDing();
           const sender = getName(msg.uid);
           const title = threadId === "general" ? `${sender} (Общий чат)` : `${sender} (Лично)`;
-          const previewBody = msg.text ? msg.text : "📷 Отправил фотографию";
-          sendBrowserNotification(title, previewBody, `msg-${threadId}`);
+          sendBrowserNotification(title, getNotificationMediaLabel(msg), `msg-${threadId}`);
         }
       }
     }
@@ -1021,11 +1241,19 @@
         subscribeThread(roomRef.child(`dmMessages/${dmKey}`), threadId);
       });
 
-      document.getElementById("chat-form").onsubmit = e => {
+      const sendBtn = document.getElementById("send-btn");
+      document.getElementById("chat-form").onsubmit = async e => {
         e.preventDefault();
+        if (isSendingMessage) return;
+
+        if (isRecordingVoice && mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+          return;
+        }
+
         const input = document.getElementById("msg-input");
         const text = input.value.trim();
-        if (!text && !pendingPhotoDataUrl) return;
+        if (!text && !pendingAttachment) return;
 
         const targetRef = activeThread === "general"
           ? roomRef.child("messages")
@@ -1036,13 +1264,22 @@
           text: text || "",
           ts: Date.now()
         };
-        if (pendingPhotoDataUrl) {
-          payload.photo = pendingPhotoDataUrl;
+        if (pendingAttachment) {
+          payload[pendingAttachment.type] = pendingAttachment.dataUrl;
         }
 
-        targetRef.push(payload);
-        input.value = "";
-        clearPendingPhoto();
+        isSendingMessage = true;
+        sendBtn.disabled = true;
+        try {
+          await targetRef.push(payload);
+          input.value = "";
+          clearPendingAttachment();
+        } catch (err) {
+          alert("Не удалось отправить сообщение: " + (err.message || "проверь размер файла и интернет"));
+        } finally {
+          isSendingMessage = false;
+          sendBtn.disabled = false;
+        }
       };
 
       document.getElementById("leave-call-btn").onclick = () => leaveCallRoom();
@@ -1050,7 +1287,7 @@
 
     function subscribeThread(ref, threadId) {
       let initialLoaded = false;
-      ref.limitToLast(60).once("value", snap => {
+      ref.limitToLast(50).once("value", snap => {
         const val = snap.val() || {};
         Object.entries(val).forEach(([key, msg]) => {
           handleIncomingMessage(threadId, key, msg, true);
@@ -1058,7 +1295,7 @@
         initialLoaded = true;
       });
 
-      ref.limitToLast(60).on("child_added", snap => {
+      ref.limitToLast(50).on("child_added", snap => {
         if (!initialLoaded) return;
         handleIncomingMessage(threadId, snap.key, snap.val(), false);
       });
